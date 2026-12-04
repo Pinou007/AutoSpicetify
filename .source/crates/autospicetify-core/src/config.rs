@@ -12,12 +12,28 @@ pub const SUPPORTED_LANGS: &[&str] = &[
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum StartupMode {
+    Off,
+    Normal,
+    Minimized,
+}
+
+impl Default for StartupMode {
+    fn default() -> Self {
+        Self::Normal
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct AutoSpicetifyConfig {
     pub schema_version: u32,
     pub language: String,
+    pub ui_theme: String,
     pub install_dir: String,
     pub launch_at_startup: bool,
+    pub startup_mode: StartupMode,
     pub always_reapply_on_launch: bool,
     pub smart_patch_only_on_update: bool,
     pub repair_shortcuts_on_launch: bool,
@@ -33,8 +49,10 @@ impl Default for AutoSpicetifyConfig {
         Self {
             schema_version: 1,
             language: detect_system_language(),
+            ui_theme: "system".to_string(),
             install_dir: default_install_dir().to_string_lossy().to_string(),
             launch_at_startup: true,
+            startup_mode: StartupMode::Normal,
             always_reapply_on_launch: true,
             smart_patch_only_on_update: false,
             repair_shortcuts_on_launch: true,

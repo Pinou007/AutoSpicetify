@@ -310,27 +310,38 @@ pub fn install_official_desktop_spotify(progress: &mut dyn FnMut(&str)) -> Resul
 
 /// Launch installed Spotify Desktop client (detached, no console window).
 pub fn launch_spotify_client() -> Result<(), String> {
+    launch_spotify_client_with_opts(false)
+}
+
+/// Launch installed Spotify Desktop client, optionally minimized.
+pub fn launch_spotify_client_with_opts(minimized: bool) -> Result<(), String> {
     let exe = spotify_exe_path().ok_or("Spotify Desktop is not installed")?;
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt;
-        std::process::Command::new(&exe)
-            .creation_flags(crate::security::CREATE_NO_WINDOW)
+        let mut cmd = std::process::Command::new(&exe);
+        if minimized {
+            cmd.arg("--minimized");
+        }
+        cmd.creation_flags(crate::security::CREATE_NO_WINDOW)
             .spawn()
             .map_err(|e| format!("Failed launching Spotify: {e}"))?;
         Ok(())
     }
     #[cfg(target_os = "macos")]
     {
-        std::process::Command::new("open")
-            .args(["-a", "/Applications/Spotify.app"])
+        let mut cmd = std::process::Command::new("open");
+        if minimized {
+            cmd.arg("-g");
+        }
+        cmd.args(["-a", "/Applications/Spotify.app"])
             .spawn()
             .map_err(|e| format!("Failed opening Spotify.app: {e}"))?;
         Ok(())
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
-        let _ = exe;
+        let _ = (exe, minimized);
         Err("Unsupported OS".to_string())
     }
 }

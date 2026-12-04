@@ -5,16 +5,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;" />
   <title>AutoSpicetify</title>
   <style>/*__STYLES__*/
-    body { display: flex; flex-direction: column; height: 100vh; padding: 30px 42px 26px; }
+    body { display: flex; flex-direction: column; height: 100vh; padding: 28px 42px 20px; }
     .step { display: none; flex: 1; flex-direction: column; justify-content: space-between; }
     .step.active { display: flex; }
-    .center-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; margin-top: 12px; }
+    .center-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; margin-top: 22px; }
     h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; }
     .sub { color: var(--text-secondary); font-size: 13.5px; max-width: 500px; }
-    .note-box {
-      background: #181818; border-radius: 8px; padding: 12px 16px;
-      font-size: 12.5px; color: var(--text-secondary); text-align: center; max-width: 520px;
-    }
     .tabs-nav { display: flex; gap: 8px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; }
     .tab-btn {
       background: var(--bg-control); color: var(--text-secondary); border: none;
@@ -22,57 +18,62 @@
     }
     .tab-btn.active { background: var(--brand-green); color: #000000; }
     .tab-panel {
-      display: none; background: #181818; border-radius: 8px; padding: 16px 18px;
-      font-size: 13px; color: var(--text-secondary); min-height: 155px; overflow-y: auto;
+      display: none; background: var(--bg-surface); border-radius: 8px; padding: 16px 18px;
+      font-size: 13px; color: var(--text-secondary); min-height: 170px; overflow-y: auto;
     }
     .tab-panel.active { display: block; }
-    .tab-panel a { color: #ffffff; text-decoration: underline; cursor: pointer; }
+    .tab-panel a { color: var(--text-primary); text-decoration: underline; cursor: pointer; }
     .check-line { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
     .check-line input { accent-color: var(--brand-green); width: 16px; height: 16px; flex-shrink: 0; }
-    .footer-nav { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; }
+    .footer-nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 14px; }
+    .corner-note { font-size: 11px; color: var(--text-muted); max-width: 440px; line-height: 1.35; }
     .path-row { display: flex; gap: 8px; width: 100%; }
     .path-row input { flex: 1; }
   </style>
 </head>
 <body>
-  <!-- Step 1: Welcome & Language Selector -->
+  <!-- Step 1: Welcome & Custom Language Selector -->
   <section class="step active" id="step-1">
     <div class="center-hero">
-      <svg width="80" height="80" viewBox="0 0 256 256" fill="none" aria-label="AutoSpicetify">
+      <svg width="82" height="82" viewBox="0 0 256 256" fill="none" aria-label="AutoSpicetify">
         <defs>
-          <linearGradient id="af1" x1="124" y1="38" x2="124" y2="212" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FF9A2E"/><stop offset="100%" stop-color="#EE3B2B"/>
+          <linearGradient id="spD1" x1="128" y1="48" x2="128" y2="208" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FF9A2E"/><stop offset="55%" stop-color="#FF5E3A"/><stop offset="100%" stop-color="#E91E63"/>
           </linearGradient>
         </defs>
-        <circle cx="128" cy="128" r="118" fill="#18181B"/>
-        <path d="M44 108A88 88 0 0 1 198 68" stroke="#1ED760" stroke-width="15" stroke-linecap="round"/>
-        <polygon points="212,86 208,48 176,72" fill="#1ED760"/>
-        <path d="M212 148A88 88 0 0 1 58 188" stroke="#1DB954" stroke-width="15" stroke-linecap="round"/>
-        <polygon points="44,170 48,208 80,184" fill="#1DB954"/>
-        <path d="M142 56C142 56 152 80 133 100C123 110 120 119 123 127C127 118 139 110 147 114C147 114 143 123 148 129C156 121 168 113 168 113C177 127 181 143 177 161C171 186 150 204 125 204C96 204 75 182 75 153C75 129 88 111 97 98C97 98 95 112 103 117C103 97 121 74 142 56Z" fill="url(#af1)"/>
-        <path d="M97 148C115 141 139 142 156 152" stroke="#141416" stroke-width="9.5" stroke-linecap="round"/>
-        <path d="M101 165C117 159 136 161 150 169" stroke="#141416" stroke-width="8.5" stroke-linecap="round"/>
-        <path d="M106 181C119 177 133 178 144 184" stroke="#141416" stroke-width="7.5" stroke-linecap="round"/>
+        <circle cx="128" cy="128" r="120" fill="#18181B"/>
+        <path d="M40 106A92 92 0 0 1 204 66" stroke="#FF9A2E" stroke-width="14" stroke-linecap="round"/>
+        <polygon points="216,86 214,46 180,70" fill="#FF8A2B"/>
+        <path d="M216 150A92 92 0 0 1 52 190" stroke="#FF5E3A" stroke-width="14" stroke-linecap="round"/>
+        <polygon points="40,170 42,210 76,186" fill="#FF5E3A"/>
+        <circle cx="128" cy="128" r="74" fill="url(#spD1)"/>
+        <path d="M89 113C112 104 142 106 164 119" stroke="#141416" stroke-width="12.5" stroke-linecap="round"/>
+        <path d="M94 133C114 126 138 128 156 138" stroke="#141416" stroke-width="10.5" stroke-linecap="round"/>
+        <path d="M100 151C116 146 134 147 148 156" stroke="#141416" stroke-width="9" stroke-linecap="round"/>
       </svg>
 
       <h1 data-i18n="welcome_title">Install AutoSpicetify</h1>
       <p class="sub" data-i18n="tagline"></p>
 
-      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px;">
-        <label for="lang-select" class="pref-label" data-i18n="choose_lang">Language</label>
-        <select id="lang-select" class="select-flat" style="min-width: 280px; text-align: center;"></select>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px;">
+        <span class="pref-label" data-i18n="choose_lang">Language</span>
+        <div class="lang-picker" id="lang-picker">
+          <button type="button" class="lang-trigger" id="lang-trigger">
+            <span id="lang-label">English (en-US)</span>
+            <span>&#x25BE;</span>
+          </button>
+          <div class="lang-menu scroll-area" id="lang-menu"></div>
+        </div>
       </div>
-
-      <div class="note-box" data-i18n="welcome_legal_note"></div>
     </div>
 
     <div class="footer-nav">
-      <span></span>
+      <span class="corner-note" data-i18n="welcome_legal_note"></span>
       <button class="btn btn-primary" id="btn-to-2" data-i18n="next"></button>
     </div>
   </section>
 
-  <!-- Step 2: Terms & Disclaimer (3 Tabs) -->
+  <!-- Step 2: 3-Tab Terms & Disclaimer -->
   <section class="step" id="step-2">
     <div style="display:flex;flex-direction:column;gap:14px;">
       <h1 data-i18n="legal_title">Terms &amp; Disclaimer</h1>
@@ -84,13 +85,13 @@
       </div>
 
       <div class="tab-panel active scroll-area" id="t1">
-        <p style="color:#fff;font-weight:700;margin-bottom:8px;" data-i18n="disclaimer_title"></p>
+        <p style="color:var(--text-primary);font-weight:700;margin-bottom:8px;" data-i18n="disclaimer_title"></p>
         <p style="margin-bottom:8px;" data-i18n="disclaimer_body"></p>
         <p data-i18n="welcome_legal_note"></p>
       </div>
 
       <div class="tab-panel scroll-area" id="t2">
-        <p style="color:#fff;font-weight:700;margin-bottom:8px;" data-i18n="spicetify_tos_title"></p>
+        <p style="color:var(--text-primary);font-weight:700;margin-bottom:8px;" data-i18n="spicetify_tos_title"></p>
         <p style="margin-bottom:10px;" data-i18n="spicetify_tos_body"></p>
         <p style="display:flex;gap:16px;">
           <a data-url="https://spicetify.app">spicetify.app</a>
@@ -99,7 +100,7 @@
       </div>
 
       <div class="tab-panel scroll-area" id="t3">
-        <p style="color:#fff;font-weight:700;margin-bottom:8px;" data-i18n="spotify_tos_title"></p>
+        <p style="color:var(--text-primary);font-weight:700;margin-bottom:8px;" data-i18n="spotify_tos_title"></p>
         <p style="margin-bottom:10px;" data-i18n="spotify_tos_body"></p>
         <p><a data-url="https://www.spotify.com/legal/end-user-agreement/">spotify.com/legal/end-user-agreement</a></p>
       </div>
@@ -118,7 +119,7 @@
 
   <!-- Step 3: Location & Options -->
   <section class="step" id="step-3">
-    <div style="display:flex;flex-direction:column;gap:22px;">
+    <div style="display:flex;flex-direction:column;gap:20px;">
       <h1 data-i18n="options_title">Options</h1>
 
       <div class="pref-section">
@@ -135,7 +136,11 @@
             <div class="pref-heading" data-i18n="opt_startup"></div>
             <div class="pref-sub" data-i18n="opt_startup_desc"></div>
           </div>
-          <label class="switch"><input type="checkbox" id="opt-startup" checked /><span class="slider"></span></label>
+          <select id="opt-startup-mode" class="select-flat">
+            <option value="normal">Normal</option>
+            <option value="minimized">Minimized</option>
+            <option value="off">Off</option>
+          </select>
         </div>
 
         <div class="pref-row">
@@ -154,21 +159,19 @@
     </div>
   </section>
 
-  <!-- Step 4: Installing -->
+  <!-- Step 4: Installing (Animated Bar) -->
   <section class="step" id="step-4" style="justify-content:center;align-items:center;text-align:center;gap:18px;">
-    <svg width="68" height="68" viewBox="0 0 256 256" fill="none">
-      <defs>
-        <linearGradient id="sf4" x1="128" y1="18" x2="128" y2="234" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FF9A2E"/><stop offset="100%" stop-color="#EE3B2B"/>
-        </linearGradient>
-      </defs>
-      <path d="M148 20C148 20 162 56 135 84C121 98 117 110 121 122C127 108 144 98 156 104C156 104 150 116 157 125C169 114 185 103 185 103C198 122 204 146 198 172C190 208 159 234 124 234C82 234 52 202 52 160C52 126 70 100 84 81C84 81 80 101 92 108C92 80 118 46 148 20Z" fill="url(#sf4)"/>
-      <path d="M84 152C109 142 143 144 167 158" stroke="#141416" stroke-width="13" stroke-linecap="round"/>
-      <path d="M90 176C112 168 139 170 159 182" stroke="#141416" stroke-width="11.5" stroke-linecap="round"/>
-      <path d="M97 198C115 192 135 194 150 203" stroke="#141416" stroke-width="10" stroke-linecap="round"/>
+    <svg width="72" height="72" viewBox="0 0 256 256" fill="none">
+      <circle cx="128" cy="128" r="120" fill="#18181B"/>
+      <path d="M40 106A92 92 0 0 1 204 66" stroke="#FF9A2E" stroke-width="14" stroke-linecap="round"/>
+      <path d="M216 150A92 92 0 0 1 52 190" stroke="#FF5E3A" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="128" cy="128" r="74" fill="#FF5E3A"/>
+      <path d="M89 113C112 104 142 106 164 119" stroke="#141416" stroke-width="12.5" stroke-linecap="round"/>
+      <path d="M94 133C114 126 138 128 156 138" stroke="#141416" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M100 151C116 146 134 147 148 156" stroke="#141416" stroke-width="9" stroke-linecap="round"/>
     </svg>
     <h1 data-i18n="installing_title">Installing...</h1>
-    <div style="width:100%;max-width:420px;">
+    <div style="width:100%;max-width:440px;">
       <div class="progress-track"><div class="progress-fill" id="progress-bar"></div></div>
     </div>
     <p class="sub" id="install-live-msg" data-i18n="installing_sub"></p>
@@ -177,7 +180,7 @@
 
   <!-- Step 5: Done -->
   <section class="step" id="step-5" style="justify-content:center;align-items:center;text-align:center;gap:16px;">
-    <svg width="68" height="68" viewBox="0 0 256 256" fill="none">
+    <svg width="70" height="70" viewBox="0 0 256 256" fill="none">
       <circle cx="128" cy="128" r="118" fill="#1DB954"/>
       <path d="M76 132L112 168L182 94" stroke="#121212" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
@@ -241,28 +244,40 @@
       }
     }
 
+    function setLanguage(code) {
+      currentLang = window.ASP_LANG_NAMES[code] ? code : "en";
+      document.getElementById("lang-label").textContent = window.ASP_LANG_NAMES[currentLang];
+      document.querySelectorAll(".lang-opt").forEach((o) => o.classList.toggle("active", o.dataset.code === currentLang));
+      window.aspApplyI18n(currentLang);
+    }
+
     async function init() {
-      const sel = document.getElementById("lang-select");
+      const menu = document.getElementById("lang-menu");
       for (const [code, name] of Object.entries(window.ASP_LANG_NAMES)) {
-        const opt = document.createElement("option");
-        opt.value = code;
-        opt.textContent = name;
-        sel.appendChild(opt);
-      }
-      try {
-        const info = await callNative("init_info");
-        currentLang = info.language || "en";
-        sel.value = currentLang;
-        document.getElementById("install-dir").value = info.default_install_dir || "";
-        window.aspApplyI18n(currentLang);
-      } catch (_) {
-        window.aspApplyI18n("en");
+        const d = document.createElement("div");
+        d.className = "lang-opt";
+        d.dataset.code = code;
+        d.textContent = name;
+        d.onclick = () => {
+          setLanguage(code);
+          menu.classList.remove("open");
+        };
+        menu.appendChild(d);
       }
 
-      sel.addEventListener("change", () => {
-        currentLang = sel.value;
-        window.aspApplyI18n(currentLang);
-      });
+      document.getElementById("lang-trigger").onclick = (e) => {
+        e.stopPropagation();
+        menu.classList.toggle("open");
+      };
+      document.addEventListener("click", () => menu.classList.remove("open"));
+
+      try {
+        const info = await callNative("init_info");
+        setLanguage(info.language || "en");
+        document.getElementById("install-dir").value = info.default_install_dir || "";
+      } catch (_) {
+        setLanguage("en");
+      }
 
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -297,7 +312,7 @@
           await callNative("start_install", {
             language: currentLang,
             install_dir: document.getElementById("install-dir").value.trim(),
-            launch_at_startup: document.getElementById("opt-startup").checked,
+            startup_mode: document.getElementById("opt-startup-mode").value,
             install_marketplace: document.getElementById("opt-marketplace").checked,
             accepted_terms: document.getElementById("chk-terms").checked
           });

@@ -3,43 +3,72 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
-  <title>Uninstall AutoSpicetify</title>
+  <title>AutoSpicetify Uninstaller</title>
   <style>/*__STYLES__*/
-    body { display: flex; flex-direction: column; height: 100vh; padding: 26px 30px; justify-content: space-between; }
-    h1 { font-size: 20px; font-weight: 800; }
-    .sub-opt { padding-left: 14px; border-left: 2px solid var(--border-subtle); }
+    body { display: flex; flex-direction: column; height: 100vh; padding: 28px 34px; }
+    .step { display: none; flex: 1; flex-direction: column; justify-content: space-between; }
+    .step.active { display: flex; }
+    h1 { font-size: 21px; font-weight: 800; }
+    .sub-opt { padding-left: 16px; border-left: 2px solid var(--border-subtle); }
   </style>
 </head>
 <body>
-  <div id="view-confirm" style="display:flex;flex-direction:column;gap:16px;">
-    <h1 data-i18n="uninstall_app_title">Uninstall AutoSpicetify</h1>
-
-    <div class="pref-row">
-      <span class="pref-label" data-i18n="uninstall_spicetify_opt">Also uninstall Spicetify</span>
-      <label class="switch"><input type="checkbox" id="opt-spice" checked /><span class="slider"></span></label>
+  <!-- Page 1: Confirmation + Repair -->
+  <section class="step active" id="u-1">
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <h1 data-i18n="uninstall_app_title">Do you really want to uninstall AutoSpicetify?</h1>
+      <p class="pref-label">You can choose which components to remove, or run a clean repair if something isn't working.</p>
     </div>
-    <div class="pref-row sub-opt" id="row-keep-data">
-      <span class="pref-label" data-i18n="keep_spicetify_data_opt">Keep my Spicetify themes &amp; extensions</span>
-      <label class="switch"><input type="checkbox" id="opt-keep-data" checked /><span class="slider"></span></label>
-    </div>
-    <div class="pref-row">
-      <span class="pref-label" data-i18n="uninstall_spotify_opt">Also uninstall Spotify Desktop</span>
-      <label class="switch"><input type="checkbox" id="opt-spotify" /><span class="slider"></span></label>
-    </div>
-
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
-      <button class="btn btn-outline btn-sm" id="btn-repair" data-i18n="repair_btn">Repair AutoSpicetify</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <button class="btn btn-outline btn-sm" id="btn-repair" data-i18n="repair_btn">Repair Spicetify</button>
       <div style="display:flex;gap:10px;">
-        <button class="btn btn-outline" id="btn-cancel" data-i18n="close"></button>
-        <button class="btn btn-danger" id="btn-go" data-i18n="uninstall_confirm"></button>
+        <button class="btn btn-outline" id="btn-cancel" data-i18n="close">Cancel</button>
+        <button class="btn btn-primary" id="btn-next-opts" data-i18n="next">Continue</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div id="view-done" style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;flex:1;text-align:center;">
-    <h1 id="done-msg" data-i18n="uninstall_done"></h1>
-    <button class="btn btn-primary" id="btn-finish" data-i18n="close"></button>
-  </div>
+  <!-- Page 2: Granular Removal Options -->
+  <section class="step" id="u-2">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <h1>Removal Options</h1>
+      <div class="pref-row">
+        <span class="pref-label" data-i18n="uninstall_spicetify_opt">Also uninstall Spicetify</span>
+        <label class="switch"><input type="checkbox" id="opt-spice" checked /><span class="slider"></span></label>
+      </div>
+      <div class="pref-row sub-opt" id="row-keep-data">
+        <span class="pref-label" data-i18n="keep_spicetify_data_opt">Keep themes, extensions &amp; addons</span>
+        <label class="switch"><input type="checkbox" id="opt-keep-data" /><span class="slider"></span></label>
+      </div>
+      <div class="pref-row">
+        <span class="pref-label" data-i18n="uninstall_spotify_opt">Also uninstall Spotify</span>
+        <label class="switch"><input type="checkbox" id="opt-spotify" /><span class="slider"></span></label>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;">
+      <button class="btn btn-outline" id="btn-u-back" data-i18n="back">Back</button>
+      <button class="btn btn-danger" id="btn-go" data-i18n="uninstall_confirm">Uninstall</button>
+    </div>
+  </section>
+
+  <!-- Page 3: Smooth Progress -->
+  <section class="step" id="u-3" style="justify-content:center;align-items:center;text-align:center;gap:16px;">
+    <h1 id="u-prog-title">Uninstalling...</h1>
+    <div style="width:100%;max-width:380px;">
+      <div class="progress-track"><div class="progress-fill" id="u-bar"></div></div>
+    </div>
+    <p class="pref-label" id="u-prog-msg">Cleaning files and restoring settings...</p>
+  </section>
+
+  <!-- Page 4: Done + Restart Option -->
+  <section class="step" id="u-4" style="justify-content:center;align-items:center;text-align:center;gap:16px;">
+    <h1 id="u-done-title" data-i18n="uninstall_done">Done</h1>
+    <p class="pref-label">A system restart is recommended to finalize cleanup.</p>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-primary" id="btn-restart">Restart Computer</button>
+      <button class="btn btn-outline" id="btn-finish" data-i18n="close">Close</button>
+    </div>
+  </section>
 
   <script>/*__I18N__*/</script>
   <script>
@@ -53,12 +82,20 @@
       });
     }
     window.__aspDispatch = function(msg) {
+      if (msg.event === "u_progress") {
+        document.getElementById("u-bar").style.width = (msg.data.percent || 0) + "%";
+        if (msg.data.message) document.getElementById("u-prog-msg").textContent = msg.data.message;
+        return;
+      }
       const p = pending.get(msg.id);
       if (!p) return;
       pending.delete(msg.id);
       if (msg.ok) p.resolve(msg.data);
       else p.reject(new Error(msg.error || "Error"));
     };
+    function showStep(n) {
+      for (let i = 1; i <= 4; i++) document.getElementById("u-" + i).classList.toggle("active", i === n);
+    }
     async function init() {
       const info = await callNative("init_info").catch(() => ({ language: "en" }));
       window.aspApplyI18n(info.language || "en");
@@ -69,26 +106,27 @@
 
       document.getElementById("btn-cancel").onclick = () => callNative("win_close");
       document.getElementById("btn-finish").onclick = () => callNative("win_close");
+      document.getElementById("btn-restart").onclick = () => callNative("restart_pc");
+      document.getElementById("btn-next-opts").onclick = () => showStep(2);
+      document.getElementById("btn-u-back").onclick = () => showStep(1);
 
       document.getElementById("btn-repair").onclick = async () => {
-        document.getElementById("btn-repair").disabled = true;
-        document.getElementById("btn-go").disabled = true;
+        document.getElementById("u-prog-title").textContent = "Repairing Spicetify...";
+        showStep(3);
         await callNative("run_repair");
-        document.getElementById("done-msg").textContent = "AutoSpicetify repaired!";
-        document.getElementById("view-confirm").style.display = "none";
-        document.getElementById("view-done").style.display = "flex";
+        document.getElementById("u-done-title").textContent = "Spicetify repaired & launched!";
+        showStep(4);
       };
 
       document.getElementById("btn-go").onclick = async () => {
-        document.getElementById("btn-go").disabled = true;
-        document.getElementById("btn-repair").disabled = true;
+        document.getElementById("u-prog-title").textContent = "Uninstalling AutoSpicetify...";
+        showStep(3);
         await callNative("run_uninstall", {
           uninstall_spicetify: optSpice.checked,
           keep_spicetify_data: document.getElementById("opt-keep-data").checked,
           uninstall_spotify: document.getElementById("opt-spotify").checked
         });
-        document.getElementById("view-confirm").style.display = "none";
-        document.getElementById("view-done").style.display = "flex";
+        showStep(4);
       };
     }
     init();

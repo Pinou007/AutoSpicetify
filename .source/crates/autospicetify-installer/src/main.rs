@@ -46,7 +46,7 @@ struct IpcReq {
 struct InstallOpts {
     language: String,
     install_dir: String,
-    launch_at_startup: bool,
+    startup_mode: String,
     install_marketplace: bool,
     accepted_terms: bool,
 }
@@ -164,20 +164,31 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
         })?;
     }
 
+    emit_progress(proxy, 78, "Installing AutoSpicetify Complement...", false, None);
+    let _ = spicetify::install_complement_extension();
+
     std::thread::sleep(std::time::Duration::from_millis(1500));
-    emit_progress(proxy, 84, "Applying Spicetify...", false, None);
+    emit_progress(proxy, 86, "Applying Spicetify...", false, None);
     spicetify::backup_and_apply()?;
 
     std::thread::sleep(std::time::Duration::from_millis(1000));
     emit_progress(proxy, 92, "Finishing setup...", false, None);
     deploy_binaries(&install_dir)?;
 
+    let startup_mode = match opts.startup_mode.as_str() {
+        "minimized" => config::StartupMode::Minimized,
+        "off" => config::StartupMode::Off,
+        _ => config::StartupMode::Normal,
+    };
+
     let latest_sp = spotify::detect_spotify_status();
     let cfg = config::AutoSpicetifyConfig {
         schema_version: 1,
         language: config::normalize_lang_tag(&opts.language),
+        ui_theme: "system".to_string(),
         install_dir: install_dir.to_string_lossy().to_string(),
-        launch_at_startup: opts.launch_at_startup,
+        launch_at_startup: startup_mode != config::StartupMode::Off,
+        startup_mode: startup_mode.clone(),
         always_reapply_on_launch: true,
         smart_patch_only_on_update: false,
         repair_shortcuts_on_launch: true,
@@ -189,9 +200,14 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
     };
     config::save_config(&cfg)?;
 
-    system::set_startup_enabled(&install_dir, opts.launch_at_startup)?;
+    system::set_startup_mode(&install_dir, &startup_mode)?;
     system::install_shortcuts_and_programs(&install_dir)?;
 
+    // Auto-launch Spicetify at end of installation + open Thank You page
+    let spice_bin = install_dir.join(if cfg!(windows) { "Spicetify.exe" } else { "Spicetify" });
+    if spice_bin.exists() {
+        let _ = std::process::Command::new(&spice_bin).spawn();
+    }
     open_external_url("https://autospicetify.pino007.fr/thanks.html");
     emit_progress(proxy, 100, "Ready!", true, None);
     Ok(install_dir)
@@ -235,7 +251,8 @@ fn main() {
         .with_window_icon(win_icon)
         .with_decorations(true)
         .with_resizable(false)
-        .with_inner_size(LogicalSize::new(680.0, 560.0))
+        .with_maximizable(false)
+        .with_inner_size(LogicalSize::new(700.0, 560.0))
         .build(&event_loop)
         .expect("Failed creating installer window");
 

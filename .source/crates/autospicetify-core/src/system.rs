@@ -1,9 +1,9 @@
 //! OS integration: startup registration, shortcut replacement, Windows Programs registry, and Spicetify launch flow.
 
-use crate::config::{append_local_log, load_config, save_config, AutoSpicetifyConfig};
+use crate::config::{append_local_log, load_config, save_config, AutoSpicetifyConfig, StartupMode};
 use crate::{APP_VERSION, PUBLISHER, WEBSITE_URL};
 use crate::spicetify::{backup_and_apply, find_spicetify_bin, initialize_spicetify_config};
-use crate::spotify::{detect_spotify_status, launch_spotify_client};
+use crate::spotify::{detect_spotify_status, launch_spotify_client_with_opts};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -12,6 +12,12 @@ use std::os::windows::process::CommandExt;
 
 /// Configure auto-launch of Spicetify at OS login.
 pub fn set_startup_enabled(install_dir: &Path, enabled: bool) -> Result<(), String> {
+    let mode = if enabled { StartupMode::Normal } else { StartupMode::Off };
+    set_startup_mode(install_dir, &mode)
+}
+
+/// Configure auto-launch mode (`Off`, `Normal`, or `Minimized`) at OS login.
+pub fn set_startup_mode(install_dir: &Path, mode: &StartupMode) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
         let hkcu = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER);
@@ -22,14 +28,24 @@ pub fn set_startup_enabled(install_dir: &Path, enabled: bool) -> Result<(), Stri
         // Prevent vanilla Spotify from bypassing AutoSpicetify on startup
         let _ = run_key.delete_value("Spotify");
 
-        if enabled {
-            let exe = install_dir.join("Spicetify.exe");
-            let val = format!("\"{}\"", exe.to_string_lossy());
-            run_key
-                .set_value("Spicetify", &val)
-                .map_err(|e| format!("Failed writing Spicetify Run key: {e}"))?;
-        } else {
-            let _ = run_key.delete_value("Spicetify");
+        match mode {
+            StartupMode::Off => {
+                let _ = run_key.delete_value("Spicetify");
+            }
+            StartupMode::Normal => {
+                let exe = install_dir.join("Spicetify.exe");
+                let val = format!("\"{}\"", exe.to_string_lossy());
+                run_key
+                    .set_value("Spicetify", &val)
+                    .map_err(|e| format!("Failed writing Spicetify Run key: {e}"))?;
+            }
+            StartupMode::Minimized => {
+                let exe = install_dir.join("Spicetify.exe");
+                let val = format!("\"{}\" --minimized", exe.to_string_lossy());
+                run_key
+                    .set_value("Spicetify", &val)
+                    .map_err(|e| format!("Failed writing Spicetify Run key: {e}"))?;
+            }
         }
         Ok(())
     }
@@ -39,9 +55,14 @@ pub fn set_startup_enabled(install_dir: &Path, enabled: bool) -> Result<(), Stri
             .ok_or("No home dir")?
             .join("Library/LaunchAgents");
         let plist_path = agents_dir.join("fr.pino007.autospicetify.launcher.plist");
-        if enabled {
+        if *mode != StartupMode::Off {
             fs::create_dir_all(&agents_dir).map_err(|e| format!("LaunchAgents dir error: {e}"))?;
             let bin = install_dir.join("Spicetify");
+            let extra = if *mode == StartupMode::Minimized {
+                "\n        <string>--minimized</string>"
+            } else {
+                ""
+            };
             let plist = format!(
                 r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -51,14 +72,15 @@ pub fn set_startup_enabled(install_dir: &Path, enabled: bool) -> Result<(), Stri
     <string>fr.pino007.autospicetify.launcher</string>
     <key>ProgramArguments</key>
     <array>
-        <string>{}</string>
+        <string>{}</string>{}
     </array>
     <key>RunAtLoad</key>
     <true/>
 </dict>
 </plist>
 "#,
-                bin.to_string_lossy()
+                bin.to_string_lossy(),
+                extra
             );
             fs::write(&plist_path, plist).map_err(|e| format!("Write LaunchAgent error: {e}"))?;
         } else if plist_path.exists() {
@@ -68,7 +90,7 @@ pub fn set_startup_enabled(install_dir: &Path, enabled: bool) -> Result<(), Stri
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
-        let _ = (install_dir, enabled);
+        let _ = (install_dir, mode);
         Ok(())
     }
 }
@@ -320,11 +342,12 @@ pub fn cleanup_shortcuts_and_registry(install_dir: &Path) {
     }
 }
 
-/// Full launch flow executed whenever the user opens `Spicetify`:
-/// 1. If Spotify is not already running, optionally re-apply/restore Spicetify patches cleanly.
-/// 2. Repair shortcuts if a Spotify update recreated `Spotify.lnk`.
-/// 3. Launch patched Spotify Desktop.
+/// Full launch flow executed whenever the user opens `Spicetify`.
 pub fn launch_spicetify_flow(status_cb: &mut dyn FnMut(&str)) -> Result<(), String> {
+    launch_spicetify_flow_opts(false, status_cb)
+}
+
+pub fn launch_spicetify_flow_opts(minimized: bool, status_cb: &mut dyn FnMut(&str)) -> Result<(), String> {
     let mut cfg: AutoSpicetifyConfig = load_config();
     let install_dir = PathBuf::from(&cfg.install_dir);
 
@@ -355,5 +378,5 @@ pub fn launch_spicetify_flow(status_cb: &mut dyn FnMut(&str)) -> Result<(), Stri
     }
 
     status_cb("Opening Spicetify...");
-    launch_spotify_client()
+    launch_spotify_client_with_opts(minimized)
 }

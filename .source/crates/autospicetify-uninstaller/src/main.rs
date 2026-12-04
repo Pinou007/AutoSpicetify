@@ -18,6 +18,7 @@ const AUTOSPICETIFY_RGBA64: &[u8] = include_bytes!("../../../assets/icons/autosp
 #[derive(Debug)]
 enum UserEvent {
     IpcReply(Value),
+    Progress(Value),
     WinDrag,
     WinClose,
 }
@@ -46,41 +47,73 @@ fn open_goodbye_page() {
     }
 }
 
-fn perform_repair() {
-    let cfg = config::load_config();
-    let install_dir = PathBuf::from(&cfg.install_dir);
-    let _ = spicetify::install_or_upgrade_spicetify_cli(&mut |_| {});
-    let _ = spicetify::initialize_spicetify_config();
-    let _ = spicetify::backup_and_apply();
-    let _ = system::install_shortcuts_and_programs(&install_dir);
+fn emit_u_progress(proxy: &tao::event_loop::EventLoopProxy<UserEvent>, pct: u8, msg: &str) {
+    let _ = proxy.send_event(UserEvent::Progress(json!({
+        "event": "u_progress",
+        "data": { "percent": pct, "message": msg }
+    })));
 }
 
-fn perform_uninstall(uninstall_spicetify: bool, keep_spicetify_data: bool, uninstall_spotify: bool) {
+fn perform_repair(proxy: Option<&tao::event_loop::EventLoopProxy<UserEvent>>) {
     let cfg = config::load_config();
     let install_dir = PathBuf::from(&cfg.install_dir);
     let _ = spotify::stop_spotify();
+    if let Some(p) = proxy { emit_u_progress(p, 20, "Removing old Spicetify & temporary files..."); }
+    let _ = spicetify::restore_vanilla();
+    let bin_dir = spicetify::spicetify_bin_dir();
+    if bin_dir.exists() { let _ = std::fs::remove_dir_all(&bin_dir); }
+    let _ = config::erase_gdpr_data_in(&config::config_dir().join("logs"));
+    std::thread::sleep(std::time::Duration::from_millis(800));
+
+    if let Some(p) = proxy { emit_u_progress(p, 55, "Reinstalling Spicetify & Marketplace..."); }
+    let _ = spicetify::install_or_upgrade_spicetify_cli(&mut |_| {});
+    let _ = spicetify::initialize_spicetify_config();
+    let _ = spicetify::install_marketplace(&mut |_| {});
+    let _ = spicetify::install_complement_extension();
+
+    if let Some(p) = proxy { emit_u_progress(p, 85, "Applying Spicetify & launching..."); }
+    let _ = spicetify::backup_and_apply();
+    let _ = system::install_shortcuts_and_programs(&install_dir);
+    let _ = spotify::launch_spotify_client();
+    if let Some(p) = proxy { emit_u_progress(p, 100, "Repair complete!"); }
+}
+
+fn perform_uninstall(
+    proxy: Option<&tao::event_loop::EventLoopProxy<UserEvent>>,
+    uninstall_spicetify: bool,
+    keep_spicetify_data: bool,
+    uninstall_spotify: bool,
+) {
+    let cfg = config::load_config();
+    let install_dir = PathBuf::from(&cfg.install_dir);
+    if let Some(p) = proxy { emit_u_progress(p, 15, "Stopping Spotify..."); }
+    let _ = spotify::stop_spotify();
+    std::thread::sleep(std::time::Duration::from_millis(900));
 
     if uninstall_spicetify {
+        if let Some(p) = proxy { emit_u_progress(p, 40, "Removing Spicetify..."); }
         let _ = spicetify::restore_vanilla();
         let bin_dir = spicetify::spicetify_bin_dir();
-        if bin_dir.exists() {
-            let _ = std::fs::remove_dir_all(&bin_dir);
-        }
+        if bin_dir.exists() { let _ = std::fs::remove_dir_all(&bin_dir); }
         if !keep_spicetify_data {
             let user_dir = spicetify::spicetify_userdata_dir();
-            if user_dir.exists() {
-                let _ = std::fs::remove_dir_all(&user_dir);
-            }
+            if user_dir.exists() { let _ = std::fs::remove_dir_all(&user_dir); }
         }
+        std::thread::sleep(std::time::Duration::from_millis(900));
     }
 
     if uninstall_spotify {
+        if let Some(p) = proxy { emit_u_progress(p, 65, "Removing Spotify..."); }
         let _ = spotify::uninstall_existing_spotify(&mut |_| {});
+        std::thread::sleep(std::time::Duration::from_millis(900));
     }
 
+    if let Some(p) = proxy { emit_u_progress(p, 88, "Cleaning shortcuts, registry & local files..."); }
     system::cleanup_shortcuts_and_registry(&install_dir);
     let _ = config::erase_gdpr_data_in(&config::config_dir());
     schedule_install_dir_removal(&install_dir);
+    std::thread::sleep(std::time::Duration::from_millis(800));
+    if let Some(p) = proxy { emit_u_progress(p, 100, "Uninstall complete."); }
     open_goodbye_page();
 }
 
@@ -112,7 +145,7 @@ fn schedule_install_dir_removal(install_dir: &PathBuf) {
 
 fn main() {
     if std::env::args().any(|a| a == "--silent") {
-        perform_uninstall(true, true, false);
+        perform_uninstall(None, true, true, false);
         return;
     }
 
@@ -155,20 +188,31 @@ fn main() {
                     let proxy_c = proxy.clone();
                     let id = req.id;
                     std::thread::spawn(move || {
-                        perform_repair();
+                        perform_repair(Some(&proxy_c));
                         let _ = proxy_c.send_event(UserEvent::IpcReply(json!({
                             "id": id, "ok": true, "data": true
                         })));
                     });
                 }
+                "restart_pc" => {
+                    #[cfg(target_os = "windows")]
+                    {
+                        use std::os::windows::process::CommandExt;
+                        let _ = std::process::Command::new("shutdown.exe")
+                            .args(["/r", "/t", "5"])
+                            .creation_flags(autospicetify_core::security::CREATE_NO_WINDOW)
+                            .spawn();
+                    }
+                    let _ = proxy.send_event(UserEvent::WinClose);
+                }
                 "run_uninstall" => {
                     let un_spice = req.payload.get("uninstall_spicetify").and_then(|v| v.as_bool()).unwrap_or(true);
-                    let keep_data = req.payload.get("keep_spicetify_data").and_then(|v| v.as_bool()).unwrap_or(true);
+                    let keep_data = req.payload.get("keep_spicetify_data").and_then(|v| v.as_bool()).unwrap_or(false);
                     let un_spot = req.payload.get("uninstall_spotify").and_then(|v| v.as_bool()).unwrap_or(false);
                     let proxy_c = proxy.clone();
                     let id = req.id;
                     std::thread::spawn(move || {
-                        perform_uninstall(un_spice, keep_data, un_spot);
+                        perform_uninstall(Some(&proxy_c), un_spice, keep_data, un_spot);
                         let _ = proxy_c.send_event(UserEvent::IpcReply(json!({
                             "id": id,
                             "ok": true,
@@ -185,7 +229,7 @@ fn main() {
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
-            Event::UserEvent(UserEvent::IpcReply(val)) => {
+            Event::UserEvent(UserEvent::IpcReply(val)) | Event::UserEvent(UserEvent::Progress(val)) => {
                 if let Ok(s) = serde_json::to_string(&val) {
                     let _ = webview.evaluate_script(&format!("window.__aspDispatch({s});"));
                 }

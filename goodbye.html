@@ -23,32 +23,38 @@
   </header>
 
   <main class="container" style="display:flex;flex-direction:column;align-items:center;gap:18px;padding:36px 24px;text-align:center;">
-    <h1 style="font-size:28px;font-weight:900;">Sorry to see you go!</h1>
-    <p style="color:var(--muted);max-width:480px;">AutoSpicetify has been uninstalled. If you have a moment, let us know why you left so we can improve.</p>
+    <div class="arg-icon" style="width:60px;height:60px;border-radius:50%;">
+      <svg viewBox="0 0 24 24" style="width:30px;height:30px;"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+    </div>
+    <h1 style="font-size:28px;font-weight:900;" data-t="bye_title">Sorry to see you go!</h1>
+    <p style="color:var(--muted);max-width:480px;" data-t="bye_sub"></p>
 
     <form class="fb-card" id="bye-form">
-      <label for="reason" style="font-weight:700;font-size:13.5px;">Why are you leaving?</label>
+      <label for="reason" style="font-weight:700;font-size:13.5px;" data-t="bye_q">Why are you leaving?</label>
       <select id="reason">
-        <option value="bug">Encountered a bug or error</option>
-        <option value="no-longer-need">No longer using Spotify / Spicetify</option>
-        <option value="missing-feature">Missing feature</option>
-        <option value="other">Other</option>
+        <option value="bug" data-t="bye_r1">Encountered a bug or error</option>
+        <option value="no-longer-need" data-t="bye_r2">No longer using Spotify / Spicetify</option>
+        <option value="missing-feature" data-t="bye_r3">Missing feature</option>
+        <option value="other" data-t="bye_r4">Other</option>
       </select>
-      <textarea id="details" rows="3" placeholder="Optional feedback..."></textarea>
+      <textarea id="details" rows="3" placeholder="..."></textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <button type="submit" class="btn btn-outline btn-sm">Send Feedback (GitHub Issue)</button>
-        <a class="btn btn-primary btn-sm" href="index.html">Reinstall AutoSpicetify</a>
+        <button type="submit" class="btn btn-outline btn-sm" data-t="bye_send">Send Feedback</button>
+        <a class="btn btn-primary btn-sm" href="index.html#downloads" data-t="bye_reinstall">Reinstall AutoSpicetify</a>
       </div>
     </form>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-left">
-      <span>By <strong>Pinou007</strong></span>
+    <div class="footer-brand">
+      <img src="assets/autospicetify.svg" width="22" height="22" alt="" />
+      <span><strong>AutoSpicetify</strong> &bull; Pinou007</span>
+    </div>
+    <div class="footer-links">
       <a href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
     <div class="footer-controls">
-      <button type="button" class="icon-btn" id="theme-toggle">&#x25D0; <span id="theme-label">System</span></button>
+      <button type="button" class="icon-btn theme-icon-btn" id="theme-toggle" aria-label="Theme"></button>
       <select id="footer-lang" class="icon-btn" aria-label="Language"></select>
     </div>
   </footer>

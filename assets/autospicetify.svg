@@ -1,26 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
   <defs>
-    <linearGradient id="autoFlame" x1="124" y1="38" x2="124" y2="212" gradientUnits="userSpaceOnUse">
+    <linearGradient id="spDisc" x1="128" y1="48" x2="128" y2="208" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FF9A2E"/>
       <stop offset="55%" stop-color="#FF5E3A"/>
-      <stop offset="100%" stop-color="#EE3B2B"/>
+      <stop offset="100%" stop-color="#E91E63"/>
     </linearGradient>
-    <linearGradient id="syncRing" x1="24" y1="24" x2="232" y2="232" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1ED760"/>
-      <stop offset="100%" stop-color="#1DB954"/>
+    <linearGradient id="upRing" x1="20" y1="20" x2="236" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9A2E"/>
+      <stop offset="100%" stop-color="#FF5E3A"/>
     </linearGradient>
   </defs>
-  <!-- Subtle dark backing disc -->
-  <circle cx="128" cy="128" r="118" fill="#141416"/>
-  <!-- Outer Auto-Update Circular Sync Arcs -->
-  <path d="M44 108A88 88 0 0 1 198 68" stroke="url(#syncRing)" stroke-width="15" stroke-linecap="round"/>
-  <polygon points="212,86 208,48 176,72" fill="#1ED760"/>
-  <path d="M212 148A88 88 0 0 1 58 188" stroke="url(#syncRing)" stroke-width="15" stroke-linecap="round"/>
-  <polygon points="44,170 48,208 80,184" fill="#1DB954"/>
-  <!-- Centered Spicetify-style Flame -->
-  <path d="M142 56C142 56 152 80 133 100C123 110 120 119 123 127C127 118 139 110 147 114C147 114 143 123 148 129C156 121 168 113 168 113C177 127 181 143 177 161C171 186 150 204 125 204C96 204 75 182 75 153C75 129 88 111 97 98C97 98 95 112 103 117C103 97 121 74 142 56Z" fill="url(#autoFlame)"/>
-  <!-- Three wave bars inside flame -->
-  <path d="M97 148C115 141 139 142 156 152" stroke="#141416" stroke-width="9.5" stroke-linecap="round"/>
-  <path d="M101 165C117 159 136 161 150 169" stroke="#141416" stroke-width="8.5" stroke-linecap="round"/>
-  <path d="M106 181C119 177 133 178 144 184" stroke="#141416" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="128" cy="128" r="120" fill="#141416"/>
+  <!-- Outer Circular Update Arcs -->
+  <path d="M40 106A92 92 0 0 1 204 66" stroke="url(#upRing)" stroke-width="14" stroke-linecap="round"/>
+  <polygon points="216,86 214,46 180,70" fill="#FF8A2B"/>
+  <path d="M216 150A92 92 0 0 1 52 190" stroke="url(#upRing)" stroke-width="14" stroke-linecap="round"/>
+  <polygon points="40,170 42,210 76,186" fill="#FF5E3A"/>
+  <!-- Inner Spotify-style disc in Spicetify colors -->
+  <circle cx="128" cy="128" r="74" fill="url(#spDisc)"/>
+  <path d="M89 113C112 104 142 106 164 119" stroke="#141416" stroke-width="12.5" stroke-linecap="round"/>
+  <path d="M94 133C114 126 138 128 156 138" stroke="#141416" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M100 151C116 146 134 147 148 156" stroke="#141416" stroke-width="9" stroke-linecap="round"/>
 </svg>

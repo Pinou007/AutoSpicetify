@@ -16,19 +16,20 @@ enum UserEvent {
 }
 
 fn main() {
+    let minimized = std::env::args().any(|a| a == "--minimized");
     let cfg = config::load_config();
     let sp = spotify::detect_spotify_status();
 
     // Fast-path: if Spotify is already running, focus/launch immediately without splash
     if sp.is_running {
-        let _ = spotify::launch_spotify_client();
+        let _ = spotify::launch_spotify_client_with_opts(minimized);
         return;
     }
 
     // If smart mode is on and version matches, skip splash and launch instantly
     let version_changed = sp.version.is_some() && sp.version != cfg.last_patched_spotify_version;
     if !cfg.always_reapply_on_launch && cfg.smart_patch_only_on_update && !version_changed {
-        let _ = system::launch_spicetify_flow(&mut |_| {});
+        let _ = system::launch_spicetify_flow_opts(minimized, &mut |_| {});
         return;
     }
 
@@ -53,7 +54,7 @@ fn main() {
         .expect("Failed building splash webview");
 
     std::thread::spawn(move || {
-        let _ = system::launch_spicetify_flow(&mut |msg| {
+        let _ = system::launch_spicetify_flow_opts(minimized, &mut |msg| {
             let _ = proxy.send_event(UserEvent::Status(msg.to_string()));
         });
         let _ = proxy.send_event(UserEvent::Finished);

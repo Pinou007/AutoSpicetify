@@ -100,9 +100,24 @@ fn handle_command(req: IpcReq) -> Result<Value, String> {
         "clear_backup" => Ok(json!(spicetify::clear_backup()?)),
         "save_automation" => {
             let mut cfg = config::load_config();
-            if let Some(v) = req.payload.get("launch_at_startup").and_then(|x| x.as_bool()) {
+            if let Some(m) = req.payload.get("startup_mode").and_then(|x| x.as_str()) {
+                let mode = match m {
+                    "minimized" => config::StartupMode::Minimized,
+                    "off" => config::StartupMode::Off,
+                    _ => config::StartupMode::Normal,
+                };
+                cfg.launch_at_startup = mode != config::StartupMode::Off;
+                cfg.startup_mode = mode.clone();
+                system::set_startup_mode(&PathBuf::from(&cfg.install_dir), &mode)?;
+            } else if let Some(v) = req.payload.get("launch_at_startup").and_then(|x| x.as_bool()) {
                 cfg.launch_at_startup = v;
+                cfg.startup_mode = if v { config::StartupMode::Normal } else { config::StartupMode::Off };
                 system::set_startup_enabled(&PathBuf::from(&cfg.install_dir), v)?;
+            }
+            if let Some(t) = req.payload.get("ui_theme").and_then(|x| x.as_str()) {
+                if matches!(t, "system" | "dark" | "light") {
+                    cfg.ui_theme = t.to_string();
+                }
             }
             if let Some(v) = req.payload.get("always_reapply_on_launch").and_then(|x| x.as_bool()) {
                 cfg.always_reapply_on_launch = v;

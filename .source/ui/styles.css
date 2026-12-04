@@ -1,5 +1,6 @@
 :root {
   --bg-base: #121212;
+  --bg-sidebar: #0b0b0d;
   --bg-surface: #181818;
   --bg-control: #282828;
   --bg-control-hover: #333333;
@@ -15,11 +16,20 @@
   --radius-pill: 9999px;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+[data-theme="light"] {
+  --bg-base: #f5f5f7;
+  --bg-sidebar: #ebebef;
+  --bg-surface: #ffffff;
+  --bg-control: #e4e4e7;
+  --bg-control-hover: #d4d4d8;
+  --border-subtle: rgba(0, 0, 0, 0.1);
+  --border-outline: #71717a;
+  --text-primary: #121212;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
 }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
   height: 100%;
@@ -33,170 +43,87 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
+:focus-visible { outline: 2px solid var(--brand-green); outline-offset: 2px; }
 
-.scroll-area {
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-}
+.scroll-area { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.3) transparent; }
 .scroll-area::-webkit-scrollbar { width: 8px; }
-.scroll-area::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
+.scroll-area::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.3); border-radius: 999px; }
 
-/* Flat Spotify Pill Buttons (no glow) */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: var(--radius-pill);
-  padding: 9px 24px;
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease, opacity 0.12s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: var(--radius-pill); padding: 9px 24px; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; border: 1px solid transparent; transition: background 0.12s, border-color 0.12s, opacity 0.12s;
   text-decoration: none;
 }
-.btn:active:not(:disabled) { transform: scale(0.98); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-.btn-primary {
-  background: var(--brand-green);
-  color: #000000;
-}
+.btn-primary { background: var(--brand-green); color: #000000; }
 .btn-primary:hover:not(:disabled) { background: var(--brand-green-hover); }
-
-.btn-outline {
-  background: transparent;
-  color: var(--text-primary);
-  border-color: var(--border-outline);
-}
-.btn-outline:hover:not(:disabled) { border-color: #ffffff; }
-
-.btn-danger {
-  background: transparent;
-  color: #f15e6c;
-  border-color: rgba(241, 94, 108, 0.5);
-}
+.btn-outline { background: transparent; color: var(--text-primary); border-color: var(--border-outline); }
+.btn-outline:hover:not(:disabled) { border-color: var(--text-primary); }
+.btn-danger { background: transparent; color: #f15e6c; border-color: rgba(241, 94, 108, 0.55); }
 .btn-danger:hover:not(:disabled) { border-color: #f15e6c; background: rgba(233, 20, 41, 0.12); }
+.btn-sm { padding: 6px 15px; font-size: 12.5px; }
 
-.btn-sm { padding: 6px 16px; font-size: 12.5px; }
-
-/* Spotify Preferences Row */
-.pref-section {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--border-subtle);
-}
+.pref-section { display: flex; flex-direction: column; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); }
 .pref-section:last-child { border-bottom: none; }
+.pref-heading { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.pref-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.pref-label { font-size: 14px; color: var(--text-secondary); }
+.pref-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
-.pref-heading {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.pref-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.pref-label {
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-
-.pref-sub {
-  font-size: 12.5px;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-/* Flat Spotify Dropdown / Input */
 .input-flat, .select-flat {
-  background: var(--bg-control);
-  color: var(--text-primary);
-  border: 1px solid transparent;
-  border-radius: 4px;
-  padding: 8px 12px;
-  font-size: 13.5px;
+  background: var(--bg-control); color: var(--text-primary); border: 1px solid transparent;
+  border-radius: 6px; padding: 8px 12px; font-size: 13.5px;
 }
 .input-flat:hover, .select-flat:hover { background: var(--bg-control-hover); }
-.input-flat:focus, .select-flat:focus { border-color: #727272; outline: none; }
+.input-flat:focus, .select-flat:focus { border-color: var(--border-outline); outline: none; }
 
-/* Spotify Toggle Switch */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 40px;
-  height: 22px;
-  flex-shrink: 0;
+/* Custom Language Picker */
+.lang-picker { position: relative; width: 300px; }
+.lang-trigger {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg-control); color: var(--text-primary); border: 1px solid var(--border-subtle);
+  border-radius: 8px; padding: 10px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
 }
+.lang-trigger:hover { background: var(--bg-control-hover); }
+.lang-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 210px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px;
+  overflow-y: auto; z-index: 200; display: none; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+}
+.lang-menu.open { display: block; }
+.lang-opt {
+  padding: 8px 14px; font-size: 13px; color: var(--text-secondary); cursor: pointer; text-align: left;
+}
+.lang-opt:hover, .lang-opt.active { background: var(--bg-control); color: var(--text-primary); }
+
+/* Toggle Switch */
+.switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
 .switch input { opacity: 0; width: 0; height: 0; }
-.slider {
-  position: absolute;
-  inset: 0;
-  background: #535353;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
+.slider { position: absolute; inset: 0; background: #535353; border-radius: 999px; cursor: pointer; transition: background 0.15s; }
 .slider::before {
-  content: "";
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  left: 3px;
-  bottom: 3px;
-  background: #ffffff;
-  border-radius: 50%;
-  transition: transform 0.15s ease;
+  content: ""; position: absolute; width: 16px; height: 16px; left: 3px; bottom: 3px;
+  background: #ffffff; border-radius: 50%; transition: transform 0.15s;
 }
 .switch input:checked + .slider { background: var(--brand-green); }
 .switch input:checked + .slider::before { transform: translateX(18px); }
-
 [dir="rtl"] .switch input:checked + .slider::before { transform: translateX(-18px); }
 [dir="rtl"] .slider::before { left: auto; right: 3px; }
 
-/* Flat Progress Bar */
-.progress-track {
-  width: 100%;
-  height: 6px;
-  background: #2e2e2e;
-  border-radius: 999px;
-  overflow: hidden;
-}
+/* Animated Progress Bar */
+.progress-track { width: 100%; height: 8px; background: var(--bg-control); border-radius: 999px; overflow: hidden; }
 .progress-fill {
-  height: 100%;
-  width: 0%;
-  background: var(--brand-green);
-  border-radius: 999px;
-  transition: width 0.3s ease;
+  height: 100%; width: 0%; border-radius: 999px; transition: width 0.35s ease;
+  background: linear-gradient(90deg, #1db954 0%, #1ed760 50%, #ff5e3a 100%);
+  background-size: 200% 100%;
+  animation: barShimmer 1.6s linear infinite;
 }
+@keyframes barShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 
 .toast {
-  position: fixed;
-  bottom: 18px;
-  right: 18px;
-  background: #282828;
-  color: #ffffff;
-  padding: 10px 16px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  opacity: 0;
-  transform: translateY(8px);
-  pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-  z-index: 999;
+  position: fixed; bottom: 18px; right: 18px; background: var(--bg-control); color: var(--text-primary);
+  padding: 10px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 0.18s, transform 0.18s; z-index: 999;
 }
 .toast.show { opacity: 1; transform: translateY(0); }
-.toast.error { background: #b91c1c; }
+.toast.error { background: #b91c1c; color: #ffffff; }

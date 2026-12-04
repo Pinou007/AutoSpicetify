@@ -20,24 +20,27 @@
 
   <main class="container" style="text-align:center;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:18px;padding:48px 24px;">
     <img src="assets/autospicetify.svg" width="76" height="76" alt="AutoSpicetify" />
-    <h1 style="font-size:30px;font-weight:900;">Thanks for installing AutoSpicetify!</h1>
-    <p style="color:var(--muted);">
-      You can now launch <strong>Spicetify</strong> directly from your Desktop or Start Menu. Every time Spotify updates, AutoSpicetify will keep your themes and extensions working automatically.
-    </p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
-      <a class="btn btn-primary" href="docs.html">Read Documentation</a>
-      <a class="btn btn-outline" href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">AutoSpicetify GitHub</a>
-      <a class="btn btn-outline" href="https://github.com/spicetify/cli" target="_blank" rel="noopener noreferrer">Official Spicetify GitHub</a>
+    <h1 style="font-size:30px;font-weight:900;" data-t="thanks_title">Thanks for installing AutoSpicetify!</h1>
+    <p style="color:var(--muted);" data-t="thanks_sub"></p>
+
+    <a class="btn btn-primary" href="docs.html" data-t="thanks_doc">Read Documentation</a>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
+      <a class="btn btn-outline btn-sm" href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">AutoSpicetify GitHub</a>
+      <a class="btn btn-outline btn-sm" href="https://github.com/spicetify/cli" target="_blank" rel="noopener noreferrer">Official Spicetify GitHub</a>
     </div>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-left">
-      <span>By <strong>Pinou007</strong></span>
+    <div class="footer-brand">
+      <img src="assets/autospicetify.svg" width="22" height="22" alt="" />
+      <span><strong>AutoSpicetify</strong> &bull; Pinou007</span>
+    </div>
+    <div class="footer-links">
       <a href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
     <div class="footer-controls">
-      <button type="button" class="icon-btn" id="theme-toggle">&#x25D0; <span id="theme-label">System</span></button>
+      <button type="button" class="icon-btn theme-icon-btn" id="theme-toggle" aria-label="Theme"></button>
       <select id="footer-lang" class="icon-btn" aria-label="Language"></select>
     </div>
   </footer>

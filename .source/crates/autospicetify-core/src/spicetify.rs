@@ -147,79 +147,49 @@ fn is_windows_elevated() -> bool {
     }
 }
 
-/// Run `spicetify` de-elevated as a standard user when called from an Admin installer.
+/// Ensure standard Windows Users have Modify access to Spotify & Spicetify folders
+/// after an elevated install so Spotify (running as standard user) never hits a black screen.
 #[cfg(target_os = "windows")]
-fn run_spicetify_deelevated(bin: &Path, args: &[&str]) -> Option<Result<String, String>> {
-    use std::os::windows::process::CommandExt;
-    let tmp_log = std::env::temp_dir().join(format!(
-        "asp_spice_{}.log",
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0)
-    ));
-    let mut cmd_parts = vec![format!("\"{}\"", bin.to_string_lossy())];
-    for a in args {
-        cmd_parts.push(format!("\"{}\"", a.replace('"', "")));
-    }
-    let inner = format!("{} > \"{}\" 2>&1", cmd_parts.join(" "), tmp_log.to_string_lossy());
-    let wrapped = format!("cmd /c {inner}");
-
-    let status = std::process::Command::new("runas.exe")
-        .args(["/trustlevel:0x20000", &wrapped])
-        .creation_flags(crate::security::CREATE_NO_WINDOW)
-        .status()
-        .ok()?;
-
-    let raw = fs::read_to_string(&tmp_log).unwrap_or_default();
-    let _ = fs::remove_file(&tmp_log);
-    let clean = strip_ansi_codes(&raw).trim().to_string();
-
-    if clean.contains("should NOT be run with administrator") {
-        return None;
-    }
-    if status.success() {
-        Some(Ok(clean))
-    } else {
-        Some(Err(format!("spicetify {:?} failed: {}", args, clean)))
+fn ensure_user_permissions_for_spotify() {
+    if let Some(roaming) = dirs::config_dir() {
+        for folder in ["Spotify", "spicetify"] {
+            let p = roaming.join(folder);
+            if p.exists() {
+                let p_str = p.to_string_lossy().to_string();
+                let _ = run_hidden_command(
+                    Path::new("icacls.exe"),
+                    &[&p_str, "/grant", "*S-1-5-32-545:(OI)(CI)F", "/T", "/Q"],
+                );
+            }
+        }
     }
 }
 
-/// Execute `spicetify` safely with hidden window, de-elevation if needed, and clean error text.
+/// Execute `spicetify` safely with hidden window (ZERO terminal flashes) and clean error text.
 pub fn run_spicetify(args: &[&str]) -> Result<String, String> {
     let bin = find_spicetify_bin().ok_or("Spicetify CLI is not installed")?;
 
+    let mut full_args: Vec<&str> = args.to_vec();
     #[cfg(target_os = "windows")]
     if is_windows_elevated() {
-        if let Some(res) = run_spicetify_deelevated(&bin, args) {
-            return res;
-        }
-        // Fallback: if de-elevation still hit admin token (e.g. built-in Admin), use --bypass-admin
         let supports_bypass = args
             .first()
             .map(|a| matches!(*a, "apply" | "backup" | "restore" | "update"))
             .unwrap_or(false);
-        if supports_bypass && !args.contains(&"--bypass-admin") {
-            let mut full_args: Vec<&str> = args.to_vec();
+        if supports_bypass && !full_args.contains(&"--bypass-admin") {
             full_args.push("--bypass-admin");
-            let out = run_hidden_command(&bin, &full_args)?;
-            let stdout = strip_ansi_codes(&String::from_utf8_lossy(&out.stdout));
-            let stderr = strip_ansi_codes(&String::from_utf8_lossy(&out.stderr));
-            if out.status.success() {
-                return Ok(format!("{stdout}\n{stderr}").trim().to_string());
-            }
-            return Err(format!(
-                "spicetify {:?} failed: {} {}",
-                args,
-                stdout.trim(),
-                stderr.trim()
-            ));
         }
     }
 
-    let out = run_hidden_command(&bin, args)?;
+    let out = run_hidden_command(&bin, &full_args)?;
     let stdout = strip_ansi_codes(&String::from_utf8_lossy(&out.stdout));
     let stderr = strip_ansi_codes(&String::from_utf8_lossy(&out.stderr));
+
+    #[cfg(target_os = "windows")]
+    if is_windows_elevated() {
+        ensure_user_permissions_for_spotify();
+    }
+
     if out.status.success() {
         Ok(format!("{stdout}\n{stderr}").trim().to_string())
     } else {
@@ -419,10 +389,49 @@ pub fn install_marketplace(progress: &mut dyn FnMut(&str)) -> Result<(), String>
 
     let _ = fs::remove_dir_all(&temp_dir);
 
+    if !target_dir.join("manifest.json").exists() {
+        return Err("Marketplace extraction failed: manifest.json missing".to_string());
+    }
+
     progress("Enabling Marketplace in Spicetify configuration...");
-    let _ = run_spicetify(&["config", "custom_apps", "marketplace"]);
-    let _ = run_spicetify(&["config", "inject_css", "1"]);
-    let _ = run_spicetify(&["config", "replace_colors", "1"]);
+    run_spicetify(&["config", "custom_apps", "marketplace"])?;
+    run_spicetify(&["config", "inject_css", "1"])?;
+    run_spicetify(&["config", "replace_colors", "1"])?;
+    Ok(())
+}
+
+/// Install the built-in `AutoSpicetify Complement` extension into Spicetify.
+/// Replaces Spotify's in-app favicon/window icon metadata with Spicetify's official icon.
+pub fn install_complement_extension() -> Result<(), String> {
+    let ext_dir = spicetify_userdata_dir().join("Extensions");
+    fs::create_dir_all(&ext_dir).map_err(|e| format!("Extensions dir error: {e}"))?;
+    let ext_path = ext_dir.join("autospicetify-complement.js");
+    let js = r##"// AutoSpicetify Complement — Official Spicetify Icon & Integration
+(function AutoSpicetifyComplement() {
+  const SPICETIFY_ICON_SVG =
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="g" x1="128" y1="10" x2="128" y2="246" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FF9A2E"/><stop offset="55%" stop-color="#FF5E3A"/><stop offset="100%" stop-color="#E91E63"/></linearGradient></defs><circle cx="128" cy="128" r="118" fill="url(#g)"/><path d="M67 104C102 91 148 94 182 114" stroke="#141416" stroke-width="19" stroke-linecap="round"/><path d="M75 135C105 124 143 127 171 144" stroke="#141416" stroke-width="16" stroke-linecap="round"/><path d="M84 164C108 156 136 158 159 172" stroke="#141416" stroke-width="14" stroke-linecap="round"/></svg>'
+    );
+
+  function applyIcon() {
+    let link = document.querySelector('link[rel*="icon"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    if (link.href !== SPICETIFY_ICON_SVG) {
+      link.href = SPICETIFY_ICON_SVG;
+    }
+  }
+
+  applyIcon();
+  new MutationObserver(applyIcon).observe(document.head, { childList: true });
+})();
+"##;
+    fs::write(&ext_path, js).map_err(|e| format!("Failed writing complement extension: {e}"))?;
+    let _ = run_spicetify(&["config", "extensions", "autospicetify-complement.js"]);
     Ok(())
 }
 

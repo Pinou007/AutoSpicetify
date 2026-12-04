@@ -1,15 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
   <defs>
-    <linearGradient id="spiceFlame" x1="128" y1="18" x2="128" y2="234" gradientUnits="userSpaceOnUse">
+    <linearGradient id="spGrad" x1="128" y1="10" x2="128" y2="246" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FF9A2E"/>
       <stop offset="55%" stop-color="#FF5E3A"/>
-      <stop offset="100%" stop-color="#EE3B2B"/>
+      <stop offset="100%" stop-color="#E91E63"/>
     </linearGradient>
   </defs>
-  <!-- Flame body -->
-  <path d="M148 20C148 20 162 56 135 84C121 98 117 110 121 122C127 108 144 98 156 104C156 104 150 116 157 125C169 114 185 103 185 103C198 122 204 146 198 172C190 208 159 234 124 234C82 234 52 202 52 160C52 126 70 100 84 81C84 81 80 101 92 108C92 80 118 46 148 20Z" fill="url(#spiceFlame)"/>
-  <!-- Three Spicetify curved wave bars -->
-  <path d="M84 152C109 142 143 144 167 158" stroke="#141416" stroke-width="13" stroke-linecap="round"/>
-  <path d="M90 176C112 168 139 170 159 182" stroke="#141416" stroke-width="11.5" stroke-linecap="round"/>
-  <path d="M97 198C115 192 135 194 150 203" stroke="#141416" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="128" cy="128" r="118" fill="url(#spGrad)"/>
+  <path d="M67 104C102 91 148 94 182 114" stroke="#141416" stroke-width="19" stroke-linecap="round"/>
+  <path d="M75 135C105 124 143 127 171 144" stroke="#141416" stroke-width="16" stroke-linecap="round"/>
+  <path d="M84 164C108 156 136 158 159 172" stroke="#141416" stroke-width="14" stroke-linecap="round"/>
 </svg>
