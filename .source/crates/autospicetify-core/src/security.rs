@@ -220,6 +220,27 @@ pub fn safe_extract_targz(archive_path: &Path, dest_dir: &Path) -> Result<(), St
     Ok(())
 }
 
+/// Strip ANSI terminal color/control escape sequences (e.g. `\x1b[31m`).
+pub fn strip_ansi_codes(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    let mut chars = input.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\x1b' {
+            if chars.peek() == Some(&'[') {
+                chars.next();
+                for nc in chars.by_ref() {
+                    if nc.is_ascii_alphabetic() {
+                        break;
+                    }
+                }
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// Spawn a subprocess without shell interpolation and with hidden console window on Windows.
 pub fn run_hidden_command(program: &Path, args: &[&str]) -> Result<Output, String> {
     let mut cmd = Command::new(program);
@@ -288,6 +309,8 @@ mod tests {
         let out_dir = tmp.join("out");
         assert!(safe_extract_zip(&zpath, &out_dir).is_ok());
         assert_eq!(fs::read_to_string(out_dir.join("sub/item.txt")).unwrap(), "clean-data");
+
+        assert_eq!(strip_ansi_codes("\x1b[31merror\x1b[0m ok"), "error ok");
 
         let _ = fs::remove_dir_all(&tmp);
     }

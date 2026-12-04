@@ -2,7 +2,7 @@
 
 use crate::security::{
     run_hidden_command, safe_extract_targz, safe_extract_zip, secure_download_to_file,
-    secure_get_text, validate_item_name, verify_sha256,
+    secure_get_text, strip_ansi_codes, validate_item_name, verify_sha256,
 };
 use crate::spotify::{spotify_exe_path, stop_spotify};
 use serde::{Deserialize, Serialize};
@@ -131,16 +131,104 @@ pub fn find_spicetify_bin() -> Option<PathBuf> {
     None
 }
 
-/// Execute `spicetify` safely with hidden window and explicit args.
+/// Detect whether the current Windows process has High/Administrator integrity.
+fn is_windows_elevated() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(out) = run_hidden_command(Path::new("whoami"), &["/groups"]) {
+            let s = String::from_utf8_lossy(&out.stdout);
+            return s.contains("S-1-16-12288") || s.contains("S-1-16-16384");
+        }
+        false
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        false
+    }
+}
+
+/// Run `spicetify` de-elevated as a standard user when called from an Admin installer.
+#[cfg(target_os = "windows")]
+fn run_spicetify_deelevated(bin: &Path, args: &[&str]) -> Option<Result<String, String>> {
+    use std::os::windows::process::CommandExt;
+    let tmp_log = std::env::temp_dir().join(format!(
+        "asp_spice_{}.log",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
+    let mut cmd_parts = vec![format!("\"{}\"", bin.to_string_lossy())];
+    for a in args {
+        cmd_parts.push(format!("\"{}\"", a.replace('"', "")));
+    }
+    let inner = format!("{} > \"{}\" 2>&1", cmd_parts.join(" "), tmp_log.to_string_lossy());
+    let wrapped = format!("cmd /c {inner}");
+
+    let status = std::process::Command::new("runas.exe")
+        .args(["/trustlevel:0x20000", &wrapped])
+        .creation_flags(crate::security::CREATE_NO_WINDOW)
+        .status()
+        .ok()?;
+
+    let raw = fs::read_to_string(&tmp_log).unwrap_or_default();
+    let _ = fs::remove_file(&tmp_log);
+    let clean = strip_ansi_codes(&raw).trim().to_string();
+
+    if clean.contains("should NOT be run with administrator") {
+        return None;
+    }
+    if status.success() {
+        Some(Ok(clean))
+    } else {
+        Some(Err(format!("spicetify {:?} failed: {}", args, clean)))
+    }
+}
+
+/// Execute `spicetify` safely with hidden window, de-elevation if needed, and clean error text.
 pub fn run_spicetify(args: &[&str]) -> Result<String, String> {
     let bin = find_spicetify_bin().ok_or("Spicetify CLI is not installed")?;
+
+    #[cfg(target_os = "windows")]
+    if is_windows_elevated() {
+        if let Some(res) = run_spicetify_deelevated(&bin, args) {
+            return res;
+        }
+        // Fallback: if de-elevation still hit admin token (e.g. built-in Admin), use --bypass-admin
+        let supports_bypass = args
+            .first()
+            .map(|a| matches!(*a, "apply" | "backup" | "restore" | "update"))
+            .unwrap_or(false);
+        if supports_bypass && !args.contains(&"--bypass-admin") {
+            let mut full_args: Vec<&str> = args.to_vec();
+            full_args.push("--bypass-admin");
+            let out = run_hidden_command(&bin, &full_args)?;
+            let stdout = strip_ansi_codes(&String::from_utf8_lossy(&out.stdout));
+            let stderr = strip_ansi_codes(&String::from_utf8_lossy(&out.stderr));
+            if out.status.success() {
+                return Ok(format!("{stdout}\n{stderr}").trim().to_string());
+            }
+            return Err(format!(
+                "spicetify {:?} failed: {} {}",
+                args,
+                stdout.trim(),
+                stderr.trim()
+            ));
+        }
+    }
+
     let out = run_hidden_command(&bin, args)?;
-    let stdout = String::from_utf8_lossy(&out.stdout).to_string();
-    let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+    let stdout = strip_ansi_codes(&String::from_utf8_lossy(&out.stdout));
+    let stderr = strip_ansi_codes(&String::from_utf8_lossy(&out.stderr));
     if out.status.success() {
         Ok(format!("{stdout}\n{stderr}").trim().to_string())
     } else {
-        Err(format!("spicetify {:?} failed: {} {}", args, stdout.trim(), stderr.trim()))
+        Err(format!(
+            "spicetify {:?} failed: {} {}",
+            args,
+            stdout.trim(),
+            stderr.trim()
+        ))
     }
 }
 

@@ -5,29 +5,39 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
   <title>Uninstall AutoSpicetify</title>
   <style>/*__STYLES__*/
-    body { display: flex; flex-direction: column; height: 100vh; padding: 26px 28px; justify-content: space-between; }
+    body { display: flex; flex-direction: column; height: 100vh; padding: 26px 30px; justify-content: space-between; }
     h1 { font-size: 20px; font-weight: 800; }
+    .sub-opt { padding-left: 14px; border-left: 2px solid var(--border-subtle); }
   </style>
 </head>
 <body>
-  <div id="view-confirm" style="display:flex;flex-direction:column;gap:18px;">
+  <div id="view-confirm" style="display:flex;flex-direction:column;gap:16px;">
     <h1 data-i18n="uninstall_app_title">Uninstall AutoSpicetify</h1>
+
     <div class="pref-row">
-      <span class="pref-label" data-i18n="uninstall_restore_opt"></span>
-      <label class="switch"><input type="checkbox" id="opt-restore" checked /><span class="slider"></span></label>
+      <span class="pref-label" data-i18n="uninstall_spicetify_opt">Also uninstall Spicetify</span>
+      <label class="switch"><input type="checkbox" id="opt-spice" checked /><span class="slider"></span></label>
+    </div>
+    <div class="pref-row sub-opt" id="row-keep-data">
+      <span class="pref-label" data-i18n="keep_spicetify_data_opt">Keep my Spicetify themes &amp; extensions</span>
+      <label class="switch"><input type="checkbox" id="opt-keep-data" checked /><span class="slider"></span></label>
     </div>
     <div class="pref-row">
-      <span class="pref-label" data-i18n="uninstall_gdpr_opt"></span>
-      <label class="switch"><input type="checkbox" id="opt-gdpr" checked /><span class="slider"></span></label>
+      <span class="pref-label" data-i18n="uninstall_spotify_opt">Also uninstall Spotify Desktop</span>
+      <label class="switch"><input type="checkbox" id="opt-spotify" /><span class="slider"></span></label>
     </div>
-    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
-      <button class="btn btn-outline" id="btn-cancel" data-i18n="close"></button>
-      <button class="btn btn-danger" id="btn-go" data-i18n="uninstall_confirm"></button>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
+      <button class="btn btn-outline btn-sm" id="btn-repair" data-i18n="repair_btn">Repair AutoSpicetify</button>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-outline" id="btn-cancel" data-i18n="close"></button>
+        <button class="btn btn-danger" id="btn-go" data-i18n="uninstall_confirm"></button>
+      </div>
     </div>
   </div>
 
   <div id="view-done" style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;flex:1;text-align:center;">
-    <h1 data-i18n="uninstall_done"></h1>
+    <h1 id="done-msg" data-i18n="uninstall_done"></h1>
     <button class="btn btn-primary" id="btn-finish" data-i18n="close"></button>
   </div>
 
@@ -52,13 +62,30 @@
     async function init() {
       const info = await callNative("init_info").catch(() => ({ language: "en" }));
       window.aspApplyI18n(info.language || "en");
+
+      const optSpice = document.getElementById("opt-spice");
+      const rowKeep = document.getElementById("row-keep-data");
+      optSpice.onchange = () => { rowKeep.style.display = optSpice.checked ? "flex" : "none"; };
+
       document.getElementById("btn-cancel").onclick = () => callNative("win_close");
       document.getElementById("btn-finish").onclick = () => callNative("win_close");
+
+      document.getElementById("btn-repair").onclick = async () => {
+        document.getElementById("btn-repair").disabled = true;
+        document.getElementById("btn-go").disabled = true;
+        await callNative("run_repair");
+        document.getElementById("done-msg").textContent = "AutoSpicetify repaired!";
+        document.getElementById("view-confirm").style.display = "none";
+        document.getElementById("view-done").style.display = "flex";
+      };
+
       document.getElementById("btn-go").onclick = async () => {
         document.getElementById("btn-go").disabled = true;
+        document.getElementById("btn-repair").disabled = true;
         await callNative("run_uninstall", {
-          restore_vanilla: document.getElementById("opt-restore").checked,
-          erase_gdpr: document.getElementById("opt-gdpr").checked
+          uninstall_spicetify: optSpice.checked,
+          keep_spicetify_data: document.getElementById("opt-keep-data").checked,
+          uninstall_spotify: document.getElementById("opt-spotify").checked
         });
         document.getElementById("view-confirm").style.display = "none";
         document.getElementById("view-done").style.display = "flex";

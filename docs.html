@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentation — AutoSpicetify</title>
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 18px; }
+    .doc-box h2 { font-size: 18px; margin-bottom: 10px; }
+    .doc-box p, .doc-box li { color: var(--muted); font-size: 14px; }
+    .doc-box ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+    pre { background: #0d0d0f; color: #e4e4e7; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="assets/autospicetify.svg" width="28" height="28" alt="AutoSpicetify" />
+      <span>AutoSpicetify</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" data-t="nav_home">Home</a>
+      <a href="docs.html" class="active" data-t="nav_docs">Documentation</a>
+      <a href="index.html#downloads" data-t="nav_dl">Downloads</a>
+    </nav>
+  </header>
+
+  <main class="container" style="max-width:820px;">
+    <h1 style="font-size:28px;font-weight:800;margin-bottom:18px;">Documentation</h1>
+
+    <div class="doc-box">
+      <h2>1. Standard Installation</h2>
+      <p>Download <strong>AutoSpicetify-Installer.exe</strong> from the home page, choose your language, review the Terms, and pick your installation folder. AutoSpicetify automatically replaces incompatible Microsoft Store Spotify with Desktop Spotify and configures Spicetify + Marketplace.</p>
+    </div>
+
+    <div class="doc-box">
+      <h2>2. Command-Line Install (curl / PowerShell)</h2>
+      <p>Windows:</p>
+      <pre>curl.exe -fsSL https://autospicetify.pino007.fr/install.ps1 -o "%TEMP%\as.ps1" &amp;&amp; powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\as.ps1"</pre>
+      <p style="margin-top:12px;">macOS:</p>
+      <pre>curl -fsSL https://autospicetify.pino007.fr/install.sh | sh</pre>
+      <p style="margin-top:12px;">Official Spicetify CLI reference (<a href="https://spicetify.app/docs/getting-started" target="_blank" rel="noopener noreferrer">spicetify.app/docs/getting-started</a>):</p>
+      <pre>iwr -useb https://raw.githubusercontent.com/spicetify/cli/main/install.ps1 | iex</pre>
+    </div>
+
+    <div class="doc-box">
+      <h2>3. Everyday Usage</h2>
+      <ul>
+        <li>Open <strong>Spicetify</strong> from your Desktop or Start Menu — it restores patches if Spotify updated and launches Spotify cleanly.</li>
+        <li>Open <strong>AutoSpicetify</strong> to toggle startup launch, switch themes, uninstall extensions, or export backups.</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-left">
+      <span>By <strong>Pinou007</strong></span>
+      <a href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="footer-controls">
+      <button type="button" class="icon-btn" id="theme-toggle">&#x25D0; <span id="theme-label">System</span></button>
+      <select id="footer-lang" class="icon-btn" aria-label="Language"></select>
+    </div>
+  </footer>
+  <script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thank You — AutoSpicetify</title>
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="assets/autospicetify.svg" width="28" height="28" alt="AutoSpicetify" />
+      <span>AutoSpicetify</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" data-t="nav_home">Home</a>
+      <a href="docs.html" data-t="nav_docs">Documentation</a>
+    </nav>
+  </header>
+
+  <main class="container" style="text-align:center;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:18px;padding:48px 24px;">
+    <img src="assets/autospicetify.svg" width="76" height="76" alt="AutoSpicetify" />
+    <h1 style="font-size:30px;font-weight:900;">Thanks for installing AutoSpicetify!</h1>
+    <p style="color:var(--muted);">
+      You can now launch <strong>Spicetify</strong> directly from your Desktop or Start Menu. Every time Spotify updates, AutoSpicetify will keep your themes and extensions working automatically.
+    </p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+      <a class="btn btn-primary" href="docs.html">Read Documentation</a>
+      <a class="btn btn-outline" href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">AutoSpicetify GitHub</a>
+      <a class="btn btn-outline" href="https://github.com/spicetify/cli" target="_blank" rel="noopener noreferrer">Official Spicetify GitHub</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-left">
+      <span>By <strong>Pinou007</strong></span>
+      <a href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="footer-controls">
+      <button type="button" class="icon-btn" id="theme-toggle">&#x25D0; <span id="theme-label">System</span></button>
+      <select id="footer-lang" class="icon-btn" aria-label="Language"></select>
+    </div>
+  </footer>
+  <script src="site.js"></script>
+</body>
+</html>

@@ -13,6 +13,7 @@ use wry::{WebContext, WebViewBuilder};
 const STYLES_CSS: &str = include_str!("../../../ui/styles.css");
 const I18N_JS: &str = include_str!("../../../ui/i18n.js");
 const UNINSTALLER_HTML: &str = include_str!("../../../ui/uninstaller.html");
+const AUTOSPICETIFY_RGBA64: &[u8] = include_bytes!("../../../assets/icons/autospicetify-64.rgba");
 
 #[derive(Debug)]
 enum UserEvent {
@@ -29,22 +30,58 @@ struct IpcReq {
     payload: Value,
 }
 
-fn perform_uninstall(restore_vanilla: bool, erase_gdpr: bool) {
+fn open_goodbye_page() {
+    let url = "https://autospicetify.pino007.fr/goodbye.html";
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        let _ = std::process::Command::new("rundll32.exe")
+            .args(["url.dll,FileProtocolHandler", url])
+            .creation_flags(autospicetify_core::security::CREATE_NO_WINDOW)
+            .spawn();
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("open").arg(url).spawn();
+    }
+}
+
+fn perform_repair() {
+    let cfg = config::load_config();
+    let install_dir = PathBuf::from(&cfg.install_dir);
+    let _ = spicetify::install_or_upgrade_spicetify_cli(&mut |_| {});
+    let _ = spicetify::initialize_spicetify_config();
+    let _ = spicetify::backup_and_apply();
+    let _ = system::install_shortcuts_and_programs(&install_dir);
+}
+
+fn perform_uninstall(uninstall_spicetify: bool, keep_spicetify_data: bool, uninstall_spotify: bool) {
     let cfg = config::load_config();
     let install_dir = PathBuf::from(&cfg.install_dir);
     let _ = spotify::stop_spotify();
 
-    if restore_vanilla {
+    if uninstall_spicetify {
         let _ = spicetify::restore_vanilla();
+        let bin_dir = spicetify::spicetify_bin_dir();
+        if bin_dir.exists() {
+            let _ = std::fs::remove_dir_all(&bin_dir);
+        }
+        if !keep_spicetify_data {
+            let user_dir = spicetify::spicetify_userdata_dir();
+            if user_dir.exists() {
+                let _ = std::fs::remove_dir_all(&user_dir);
+            }
+        }
+    }
+
+    if uninstall_spotify {
+        let _ = spotify::uninstall_existing_spotify(&mut |_| {});
     }
 
     system::cleanup_shortcuts_and_registry(&install_dir);
-
-    if erase_gdpr {
-        let _ = config::erase_gdpr_data_in(&config::config_dir());
-    }
-
+    let _ = config::erase_gdpr_data_in(&config::config_dir());
     schedule_install_dir_removal(&install_dir);
+    open_goodbye_page();
 }
 
 fn schedule_install_dir_removal(install_dir: &PathBuf) {
@@ -75,7 +112,7 @@ fn schedule_install_dir_removal(install_dir: &PathBuf) {
 
 fn main() {
     if std::env::args().any(|a| a == "--silent") {
-        perform_uninstall(true, true);
+        perform_uninstall(true, true, false);
         return;
     }
 
@@ -86,11 +123,13 @@ fn main() {
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
+    let win_icon = tao::window::Icon::from_rgba(AUTOSPICETIFY_RGBA64.to_vec(), 64, 64).ok();
     let window = WindowBuilder::new()
         .with_title("Uninstall AutoSpicetify")
+        .with_window_icon(win_icon)
         .with_decorations(true)
         .with_resizable(false)
-        .with_inner_size(LogicalSize::new(460.0, 300.0))
+        .with_inner_size(LogicalSize::new(520.0, 360.0))
         .build(&event_loop)
         .expect("Failed creating uninstaller window");
 
@@ -112,13 +151,24 @@ fn main() {
                         "data": { "language": cfg.language }
                     })));
                 }
-                "run_uninstall" => {
-                    let restore = req.payload.get("restore_vanilla").and_then(|v| v.as_bool()).unwrap_or(true);
-                    let gdpr = req.payload.get("erase_gdpr").and_then(|v| v.as_bool()).unwrap_or(true);
+                "run_repair" => {
                     let proxy_c = proxy.clone();
                     let id = req.id;
                     std::thread::spawn(move || {
-                        perform_uninstall(restore, gdpr);
+                        perform_repair();
+                        let _ = proxy_c.send_event(UserEvent::IpcReply(json!({
+                            "id": id, "ok": true, "data": true
+                        })));
+                    });
+                }
+                "run_uninstall" => {
+                    let un_spice = req.payload.get("uninstall_spicetify").and_then(|v| v.as_bool()).unwrap_or(true);
+                    let keep_data = req.payload.get("keep_spicetify_data").and_then(|v| v.as_bool()).unwrap_or(true);
+                    let un_spot = req.payload.get("uninstall_spotify").and_then(|v| v.as_bool()).unwrap_or(false);
+                    let proxy_c = proxy.clone();
+                    let id = req.id;
+                    std::thread::spawn(move || {
+                        perform_uninstall(un_spice, keep_data, un_spot);
                         let _ = proxy_c.send_event(UserEvent::IpcReply(json!({
                             "id": id,
                             "ok": true,

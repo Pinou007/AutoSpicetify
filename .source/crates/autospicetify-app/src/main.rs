@@ -14,6 +14,7 @@ use wry::{WebContext, WebViewBuilder};
 const STYLES_CSS: &str = include_str!("../../../ui/styles.css");
 const I18N_JS: &str = include_str!("../../../ui/i18n.js");
 const APP_HTML: &str = include_str!("../../../ui/app.html");
+const AUTOSPICETIFY_RGBA64: &[u8] = include_bytes!("../../../assets/icons/autospicetify-64.rgba");
 
 #[derive(Debug)]
 enum UserEvent {
@@ -239,8 +240,10 @@ fn main() {
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
+    let win_icon = tao::window::Icon::from_rgba(AUTOSPICETIFY_RGBA64.to_vec(), 64, 64).ok();
     let window = WindowBuilder::new()
         .with_title("AutoSpicetify")
+        .with_window_icon(win_icon)
         .with_decorations(true)
         .with_inner_size(LogicalSize::new(860.0, 620.0))
         .with_min_inner_size(LogicalSize::new(680.0, 500.0))

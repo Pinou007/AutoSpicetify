@@ -20,6 +20,7 @@ const I18N_JS: &str = include_str!("../../../ui/i18n.js");
 const INSTALLER_HTML: &str = include_str!("../../../ui/installer.html");
 const SPICETIFY_ICO: &[u8] = include_bytes!("../../../assets/icons/spicetify.ico");
 const AUTOSPICETIFY_ICO: &[u8] = include_bytes!("../../../assets/icons/autospicetify.ico");
+const AUTOSPICETIFY_RGBA64: &[u8] = include_bytes!("../../../assets/icons/autospicetify-64.rgba");
 
 #[cfg(feature = "embed-payload")]
 const PAYLOAD_ZIP: &[u8] = include_bytes!("../../../dist/payload.zip");
@@ -127,12 +128,14 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
     };
 
     emit_progress(proxy, 12, "Checking Spotify...", false, None);
+    std::thread::sleep(std::time::Duration::from_millis(1000));
     let sp_status = spotify::detect_spotify_status();
     if sp_status.store_installed {
         emit_progress(proxy, 20, "Removing Microsoft Store Spotify...", false, None);
         spotify::uninstall_existing_spotify(&mut |msg| {
             config::append_install_log(msg);
         })?;
+        std::thread::sleep(std::time::Duration::from_millis(1500));
         emit_progress(proxy, 35, "Installing Spotify Desktop...", false, None);
         spotify::install_official_desktop_spotify(&mut |msg| {
             config::append_install_log(msg);
@@ -146,6 +149,7 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
         config::append_install_log("Existing Desktop Spotify detected; skipping reinstall.");
     }
 
+    std::thread::sleep(std::time::Duration::from_millis(1200));
     emit_progress(proxy, 55, "Installing Spicetify...", false, None);
     spicetify::install_or_upgrade_spicetify_cli(&mut |msg| {
         config::append_install_log(msg);
@@ -153,15 +157,18 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
     spicetify::initialize_spicetify_config()?;
 
     if opts.install_marketplace {
+        std::thread::sleep(std::time::Duration::from_millis(1200));
         emit_progress(proxy, 70, "Installing Marketplace...", false, None);
         spicetify::install_marketplace(&mut |msg| {
             config::append_install_log(msg);
         })?;
     }
 
+    std::thread::sleep(std::time::Duration::from_millis(1500));
     emit_progress(proxy, 84, "Applying Spicetify...", false, None);
     spicetify::backup_and_apply()?;
 
+    std::thread::sleep(std::time::Duration::from_millis(1000));
     emit_progress(proxy, 92, "Finishing setup...", false, None);
     deploy_binaries(&install_dir)?;
 
@@ -185,6 +192,7 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
     system::set_startup_enabled(&install_dir, opts.launch_at_startup)?;
     system::install_shortcuts_and_programs(&install_dir)?;
 
+    open_external_url("https://autospicetify.pino007.fr/thanks.html");
     emit_progress(proxy, 100, "Ready!", true, None);
     Ok(install_dir)
 }
@@ -221,11 +229,13 @@ fn main() {
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
+    let win_icon = tao::window::Icon::from_rgba(AUTOSPICETIFY_RGBA64.to_vec(), 64, 64).ok();
     let window = WindowBuilder::new()
         .with_title("AutoSpicetify")
+        .with_window_icon(win_icon)
         .with_decorations(true)
         .with_resizable(false)
-        .with_inner_size(LogicalSize::new(560.0, 520.0))
+        .with_inner_size(LogicalSize::new(680.0, 560.0))
         .build(&event_loop)
         .expect("Failed creating installer window");
 
