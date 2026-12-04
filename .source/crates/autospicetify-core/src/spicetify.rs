@@ -262,17 +262,29 @@ pub fn initialize_spicetify_config() -> Result<(), String> {
             let path_str = spotify_dir.to_string_lossy().to_string();
             let _ = run_spicetify(&["config", "spotify_path", &path_str]);
             if let Some(roaming) = dirs::config_dir() {
-                let prefs = roaming.join("Spotify").join("prefs");
-                if prefs.exists() {
-                    let prefs_str = prefs.to_string_lossy().to_string();
-                    let _ = run_spicetify(&["config", "prefs_path", &prefs_str]);
+                let spotify_roaming = roaming.join("Spotify");
+                let _ = fs::create_dir_all(&spotify_roaming);
+                let prefs = spotify_roaming.join("prefs");
+                if !prefs.exists() {
+                    let _ = fs::write(&prefs, "app.autostart-mode=\"off\"\n");
                 }
+                let prefs_str = prefs.to_string_lossy().to_string();
+                let _ = run_spicetify(&["config", "prefs_path", &prefs_str]);
             }
         }
         #[cfg(target_os = "macos")]
         {
             let _ = spotify_exe;
             let _ = run_spicetify(&["config", "spotify_path", "/Applications/Spotify.app/Contents/Resources"]);
+            if let Some(sup) = dirs::config_dir() {
+                let spotify_sup = sup.join("Spotify");
+                let _ = fs::create_dir_all(&spotify_sup);
+                let prefs = spotify_sup.join("prefs");
+                if !prefs.exists() {
+                    let _ = fs::write(&prefs, "app.autostart-mode=\"off\"\n");
+                }
+                let _ = run_spicetify(&["config", "prefs_path", &prefs.to_string_lossy()]);
+            }
         }
     }
     Ok(())

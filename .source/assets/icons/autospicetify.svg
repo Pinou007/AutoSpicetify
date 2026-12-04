@@ -1,28 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
-  <defs>
-    <linearGradient id="spiceGradA" x1="128" y1="12" x2="128" y2="244" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF5E3A"/>
-      <stop offset="100%" stop-color="#E91E63"/>
-    </linearGradient>
-    <linearGradient id="darkBgA" x1="128" y1="26" x2="128" y2="230" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#18181C"/>
-      <stop offset="100%" stop-color="#0E0E10"/>
-    </linearGradient>
-    <linearGradient id="spotGreen" x1="194" y1="140" x2="194" y2="248" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1ED760"/>
-      <stop offset="100%" stop-color="#1DB954"/>
-    </linearGradient>
-  </defs>
-  <circle cx="128" cy="128" r="115" fill="url(#spiceGradA)"/>
-  <circle cx="128" cy="128" r="100" fill="url(#darkBgA)"/>
-  <path d="M68 106C101 92 146 95 178 115" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
-  <path d="M76 135C104 124 140 126 167 142" stroke="#FF7648" stroke-width="15" stroke-linecap="round"/>
-  <path d="M84 162C106 154 133 156 155 168" stroke="#FF485C" stroke-width="13" stroke-linecap="round"/>
-  <path d="M182 58L187 71L200 76L187 81L182 94L177 81L164 76L177 71Z" fill="#FF5E3A"/>
-  <circle cx="194" cy="194" r="56" fill="#121212"/>
-  <circle cx="194" cy="194" r="47" fill="url(#spotGreen)"/>
-  <path d="M172 186A25 25 0 0 1 217 184" stroke="#121212" stroke-width="9" stroke-linecap="round"/>
-  <path d="M216 202A25 25 0 0 1 171 204" stroke="#121212" stroke-width="9" stroke-linecap="round"/>
-  <polygon points="222,193 224,173 206,184" fill="#121212"/>
-  <polygon points="166,195 164,215 182,204" fill="#121212"/>
+  <circle cx="128" cy="128" r="118" fill="#1DB954"/>
+  <path d="M67 104C102 91 148 94 182 114" stroke="#121212" stroke-width="19" stroke-linecap="round"/>
+  <path d="M75 135C105 124 143 127 171 144" stroke="#121212" stroke-width="16" stroke-linecap="round"/>
+  <path d="M84 164C108 156 136 158 159 172" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
 </svg>

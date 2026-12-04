@@ -241,9 +241,9 @@ fn main() {
 
     let window = WindowBuilder::new()
         .with_title("AutoSpicetify")
-        .with_decorations(false)
-        .with_inner_size(LogicalSize::new(980.0, 660.0))
-        .with_min_inner_size(LogicalSize::new(780.0, 540.0))
+        .with_decorations(true)
+        .with_inner_size(LogicalSize::new(860.0, 620.0))
+        .with_min_inner_size(LogicalSize::new(680.0, 500.0))
         .build(&event_loop)
         .expect("Failed creating AutoSpicetify window");
 

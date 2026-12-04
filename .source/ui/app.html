@@ -6,219 +6,125 @@
   <title>AutoSpicetify</title>
   <style>/*__STYLES__*/
     body { display: flex; flex-direction: column; height: 100vh; }
-    .app-layout { flex: 1; display: flex; overflow: hidden; }
-    .sidebar { width: 230px; background: #0c0c0e; border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; padding: 14px 10px; gap: 6px; }
-    .nav-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; font-size: 13px; cursor: pointer; text-align: start; transition: background 0.15s ease, color 0.15s ease; }
-    .nav-btn:hover { background: #1a1a1d; color: #ffffff; }
-    .nav-btn.active { background: #222226; color: #ffffff; border-left: 3px solid var(--brand-spotify); }
-    [dir="rtl"] .nav-btn.active { border-left: none; border-right: 3px solid var(--brand-spotify); }
-    .sidebar-footer { margin-top: auto; padding: 10px; border-top: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-muted); }
-    .content { flex: 1; background: radial-gradient(circle at 90% 0%, rgba(29,185,84,0.12), transparent 40%), radial-gradient(circle at 20% 100%, rgba(255,87,51,0.08), transparent 45%), #121212; padding: 22px 26px; overflow-y: auto; }
-    .tab-pane { display: none; flex-direction: column; gap: 16px; }
-    .tab-pane.active { display: flex; }
-    .page-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .stat-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-    .stat-label { font-size: 12px; color: var(--text-secondary); }
-    .stat-val { font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .list-stack { display: flex; flex-direction: column; gap: 8px; }
-    .action-bar { display: flex; flex-wrap: wrap; gap: 10px; }
-    .item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; background: var(--bg-elevated); border-radius: 10px; border: 1px solid var(--border-subtle); }
-    .item-name { font-weight: 600; font-size: 13.5px; }
-    .item-meta { font-size: 11.5px; color: var(--text-secondary); }
-    .busy-overlay { position: fixed; inset: 44px 0 0 0; background: rgba(12,12,14,0.72); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 500; }
-    .busy-overlay.show { display: grid; }
-    .busy-box { background: #1c1c20; border: 1px solid var(--border-strong); border-radius: 14px; padding: 20px 28px; display: flex; align-items: center; gap: 14px; font-weight: 600; }
-    .spinner { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,0.18); border-top-color: var(--brand-spotify); border-radius: 50%; animation: spin 0.8s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .ext-link { color: #1ed760; cursor: pointer; text-decoration: none; }
-    .ext-link:hover { text-decoration: underline; }
+    .wrap { flex: 1; display: flex; flex-direction: column; max-width: 760px; width: 100%; margin: 0 auto; padding: 28px 28px 36px; gap: 24px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .top-title { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-green); display: inline-block; }
+    .pill-dot.warn { background: #ffa42b; }
+    .pill-dot.err { background: #e91429; }
+    .status-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .item-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+    .busy-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--brand-green); display: none; }
+    .busy-bar.show { display: block; }
   </style>
 </head>
-<body>
-  <header class="titlebar" id="titlebar">
-    <div class="titlebar-brand">
-      <svg width="22" height="22" viewBox="0 0 256 256" fill="none">
-        <circle cx="128" cy="128" r="115" fill="#FF5E3A"/>
-        <circle cx="128" cy="128" r="98" fill="#121212"/>
-        <path d="M68 106C101 92 146 95 178 115" stroke="#FFF" stroke-width="17" stroke-linecap="round"/>
-        <path d="M76 135C104 124 140 126 167 142" stroke="#FF7648" stroke-width="15" stroke-linecap="round"/>
-        <circle cx="194" cy="194" r="46" fill="#1DB954"/>
-      </svg>
-      <span>AutoSpicetify</span>
-      <span class="spice-pill"><span class="spice-dot"></span> Spicetify Manager</span>
-    </div>
-    <div class="titlebar-actions">
-      <select id="top-lang" class="select-input" style="width:auto;padding:3px 8px;font-size:12px;"></select>
-      <button class="win-btn" id="btn-min" aria-label="Minimize">&#x2013;</button>
-      <button class="win-btn close" id="btn-close" aria-label="Close">&#x2715;</button>
-    </div>
-  </header>
+<body class="scroll-area">
+  <div class="busy-bar" id="busy"></div>
 
-  <div class="app-layout">
-    <aside class="sidebar">
-      <button class="nav-btn active" data-tab="dashboard">&#x25C9; <span data-i18n="nav_dashboard"></span></button>
-      <button class="nav-btn" data-tab="automation">&#x26A1; <span data-i18n="nav_automation"></span></button>
-      <button class="nav-btn" data-tab="backups">&#x21BA; <span data-i18n="nav_backups"></span></button>
-      <button class="nav-btn" data-tab="themes">&#x2728; <span data-i18n="nav_themes"></span></button>
-      <button class="nav-btn" data-tab="extensions">&#x29C9; <span data-i18n="nav_extensions"></span></button>
-      <button class="nav-btn" data-tab="maintenance">&#x2699; <span data-i18n="nav_maintenance"></span></button>
-      <button class="nav-btn" data-tab="legal">&#x2696; <span data-i18n="nav_legal"></span></button>
-
-      <div class="sidebar-footer">
-        <button class="btn btn-primary btn-sm" style="width:100%;margin-bottom:8px;" id="side-launch-spice" data-i18n="launch_spicetify"></button>
-        <div>AutoSpicetify v1.0.0 &bull; Pinou007</div>
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="top-title">
+        <svg width="30" height="30" viewBox="0 0 256 256" fill="none">
+          <circle cx="128" cy="128" r="118" fill="#1DB954"/>
+          <path d="M67 104C102 91 148 94 182 114" stroke="#121212" stroke-width="19" stroke-linecap="round"/>
+          <path d="M75 135C105 124 143 127 171 144" stroke="#121212" stroke-width="16" stroke-linecap="round"/>
+          <path d="M84 164C108 156 136 158 159 172" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+        </svg>
+        <span>AutoSpicetify</span>
       </div>
-    </aside>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-primary btn-sm" id="btn-launch" data-i18n="launch_spicetify"></button>
+        <button class="btn btn-outline btn-sm" id="btn-fix" data-i18n="fix_now"></button>
+      </div>
+    </div>
 
-    <main class="content scroll-area">
-      <!-- 1. Dashboard -->
-      <section class="tab-pane active" id="tab-dashboard">
-        <h1 class="page-title" data-i18n="nav_dashboard"></h1>
-        <div class="grid-2">
-          <div class="stat-card">
-            <span class="stat-label" data-i18n="status_spotify"></span>
-            <div class="stat-val"><span id="st-spotify">...</span><span id="badge-spotify" class="badge"></span></div>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label" data-i18n="status_spicetify"></span>
-            <div class="stat-val"><span id="st-spicetify">...</span><span id="badge-spicetify" class="badge"></span></div>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label" data-i18n="status_marketplace"></span>
-            <div class="stat-val"><span id="st-market">...</span><span id="badge-market" class="badge"></span></div>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label" data-i18n="status_backup"></span>
-            <div class="stat-val"><span id="st-backup">...</span><span id="badge-backup" class="badge"></span></div>
-          </div>
-        </div>
+    <!-- Status Summary -->
+    <div class="pref-section">
+      <div class="pref-row">
+        <span class="pref-heading" data-i18n="status_spotify">Spotify</span>
+        <span class="status-line"><span class="pill-dot" id="dot-spotify"></span><span id="txt-spotify">...</span></span>
+      </div>
+      <div class="pref-row">
+        <span class="pref-heading" data-i18n="status_spicetify">Spicetify</span>
+        <span class="status-line"><span class="pill-dot" id="dot-spice"></span><span id="txt-spice">...</span></span>
+      </div>
+    </div>
 
-        <div class="card">
-          <div class="action-bar">
-            <button class="btn btn-primary" id="btn-dash-launch" data-i18n="launch_spicetify"></button>
-            <button class="btn btn-spice" id="btn-dash-fix" data-i18n="fix_now"></button>
-            <button class="btn btn-secondary" id="btn-dash-restore" data-i18n="restore_vanilla"></button>
-          </div>
-        </div>
-      </section>
+    <!-- Language (exact Spotify Preferences style) -->
+    <div class="pref-section">
+      <div class="pref-heading" data-i18n="choose_lang">Language</div>
+      <div class="pref-row">
+        <span class="pref-label" data-i18n="tagline"></span>
+        <select id="sel-lang" class="select-flat" style="min-width:210px;"></select>
+      </div>
+    </div>
 
-      <!-- 2. Automation -->
-      <section class="tab-pane" id="tab-automation">
-        <h1 class="page-title" data-i18n="nav_automation"></h1>
-        <div class="option-row">
-          <div><div class="option-title" data-i18n="opt_startup"></div><div class="option-desc" data-i18n="opt_startup_desc"></div></div>
-          <label class="switch"><input type="checkbox" id="cfg-startup" /><span class="slider"></span></label>
+    <!-- Startup & Automation -->
+    <div class="pref-section">
+      <div class="pref-heading" data-i18n="nav_automation">Automation</div>
+      <div class="pref-row">
+        <div>
+          <div class="pref-label" data-i18n="opt_startup"></div>
+          <div class="pref-sub" data-i18n="opt_startup_desc"></div>
         </div>
-        <div class="option-row">
-          <div><div class="option-title" data-i18n="opt_reapply"></div><div class="option-desc" data-i18n="opt_reapply_desc"></div></div>
-          <label class="switch"><input type="checkbox" id="cfg-reapply" /><span class="slider"></span></label>
+        <label class="switch"><input type="checkbox" id="cfg-startup" /><span class="slider"></span></label>
+      </div>
+      <div class="pref-row">
+        <div>
+          <div class="pref-label" data-i18n="opt_reapply"></div>
+          <div class="pref-sub" data-i18n="opt_reapply_desc"></div>
         </div>
-        <div class="option-row">
-          <div><div class="option-title" data-i18n="opt_shortcuts"></div><div class="option-desc" data-i18n="opt_shortcuts_desc"></div></div>
-          <label class="switch"><input type="checkbox" id="cfg-repair-shortcuts" /><span class="slider"></span></label>
-        </div>
-        <div><button class="btn btn-primary" id="btn-save-auto" data-i18n="save_settings"></button></div>
-      </section>
+        <label class="switch"><input type="checkbox" id="cfg-reapply" /><span class="slider"></span></label>
+      </div>
+    </div>
 
-      <!-- 3. Backups & Restore -->
-      <section class="tab-pane" id="tab-backups">
-        <h1 class="page-title" data-i18n="nav_backups"></h1>
-        <div class="card action-bar">
-          <button class="btn btn-primary" id="btn-bk-create" data-i18n="backup_create"></button>
-          <button class="btn btn-spice" id="btn-bk-apply" data-i18n="fix_now"></button>
-          <button class="btn btn-secondary" id="btn-bk-restore" data-i18n="restore_vanilla"></button>
-          <button class="btn btn-danger" id="btn-bk-clear" data-i18n="backup_clear"></button>
-        </div>
-        <div class="card action-bar">
-          <button class="btn btn-secondary" id="btn-bk-export" data-i18n="backup_export"></button>
-          <button class="btn btn-secondary" id="btn-bk-import" data-i18n="backup_import"></button>
-        </div>
-      </section>
+    <!-- Themes & Marketplace -->
+    <div class="pref-section">
+      <div class="pref-heading" data-i18n="nav_themes">Themes &amp; Marketplace</div>
+      <div class="pref-row">
+        <span class="pref-label" data-i18n="status_marketplace"></span>
+        <button class="btn btn-outline btn-sm" id="btn-market" data-i18n="reinstall_marketplace"></button>
+      </div>
+      <div class="pref-row">
+        <select id="sel-theme" class="select-flat" style="flex:1;"></select>
+        <select id="sel-scheme" class="select-flat" style="flex:1;"></select>
+        <button class="btn btn-outline btn-sm" id="btn-apply-theme" data-i18n="theme_apply"></button>
+      </div>
+    </div>
 
-      <!-- 4. Themes & Marketplace -->
-      <section class="tab-pane" id="tab-themes">
-        <h1 class="page-title" data-i18n="nav_themes"></h1>
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-          <div>
-            <div style="font-weight:700;" data-i18n="status_marketplace"></div>
-            <div style="font-size:12px;color:var(--text-secondary);" id="market-sub"></div>
-          </div>
-          <button class="btn btn-spice btn-sm" id="btn-install-market" data-i18n="reinstall_marketplace"></button>
-        </div>
+    <!-- Extensions & Custom Apps -->
+    <div class="pref-section">
+      <div class="pref-heading" data-i18n="nav_extensions">Extensions &amp; Apps</div>
+      <div id="ext-list"></div>
+      <div id="apps-list"></div>
+    </div>
 
-        <div class="card" style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;">
-          <div>
-            <label style="font-size:12px;color:var(--text-secondary);">Theme</label>
-            <select id="sel-theme" class="select-input"></select>
-          </div>
-          <div>
-            <label style="font-size:12px;color:var(--text-secondary);">Color Scheme</label>
-            <select id="sel-scheme" class="select-input"></select>
-          </div>
-          <button class="btn btn-primary" id="btn-apply-theme" data-i18n="theme_apply"></button>
-        </div>
+    <!-- Backups & Maintenance -->
+    <div class="pref-section">
+      <div class="pref-heading" data-i18n="nav_backups">Backups &amp; Maintenance</div>
+      <div class="btn-row">
+        <button class="btn btn-outline btn-sm" id="btn-bk-create" data-i18n="backup_create"></button>
+        <button class="btn btn-outline btn-sm" id="btn-bk-restore" data-i18n="restore_vanilla"></button>
+        <button class="btn btn-outline btn-sm" id="btn-bk-export" data-i18n="backup_export"></button>
+        <button class="btn btn-outline btn-sm" id="btn-bk-import" data-i18n="backup_import"></button>
+        <button class="btn btn-outline btn-sm" id="btn-upgrade" data-i18n="upgrade_cli"></button>
+        <button class="btn btn-outline btn-sm" id="btn-hot" data-i18n="hot_reload"></button>
+      </div>
+    </div>
 
-        <div class="list-stack" id="themes-list"></div>
-      </section>
-
-      <!-- 5. Extensions & Custom Apps -->
-      <section class="tab-pane" id="tab-extensions">
-        <h1 class="page-title" data-i18n="nav_extensions"></h1>
-        <div class="card">
-          <div style="font-weight:700;margin-bottom:10px;">Extensions (.js)</div>
-          <div class="list-stack" id="ext-list"></div>
+    <!-- Local Data -->
+    <div class="pref-section">
+      <div class="pref-row">
+        <span class="pref-label" data-i18n="disclaimer_title"></span>
+        <div class="btn-row">
+          <button class="btn btn-outline btn-sm" id="btn-gdpr-export" data-i18n="gdpr_export"></button>
+          <button class="btn btn-danger btn-sm" id="btn-gdpr-erase" data-i18n="gdpr_erase"></button>
         </div>
-        <div class="card">
-          <div style="font-weight:700;margin-bottom:10px;">Custom Apps</div>
-          <div class="list-stack" id="apps-list"></div>
-        </div>
-      </section>
-
-      <!-- 6. Maintenance -->
-      <section class="tab-pane" id="tab-maintenance">
-        <h1 class="page-title" data-i18n="nav_maintenance"></h1>
-        <div class="card action-bar">
-          <button class="btn btn-primary" id="btn-m-upgrade" data-i18n="upgrade_cli"></button>
-          <button class="btn btn-secondary" id="btn-m-hot" data-i18n="hot_reload"></button>
-          <button class="btn btn-secondary" id="btn-m-shortcuts" data-i18n="repair_shortcuts"></button>
-          <button class="btn btn-spice" id="btn-m-spotify" data-i18n="reinstall_spotify"></button>
-        </div>
-        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-weight:700;">Spicetify Injection Flags</div>
-          <div class="option-row"><span>inject_css</span><label class="switch"><input type="checkbox" class="flag-chk" data-flag="inject_css" /><span class="slider"></span></label></div>
-          <div class="option-row"><span>replace_colors</span><label class="switch"><input type="checkbox" class="flag-chk" data-flag="replace_colors" /><span class="slider"></span></label></div>
-          <div class="option-row"><span>overwrite_assets</span><label class="switch"><input type="checkbox" class="flag-chk" data-flag="overwrite_assets" /><span class="slider"></span></label></div>
-          <div class="option-row"><span>sidebar_config</span><label class="switch"><input type="checkbox" class="flag-chk" data-flag="sidebar_config" /><span class="slider"></span></label></div>
-        </div>
-      </section>
-
-      <!-- 7. Legal & GDPR -->
-      <section class="tab-pane" id="tab-legal">
-        <h1 class="page-title" data-i18n="nav_legal"></h1>
-        <div class="card">
-          <h3 style="color:#ff8a65;margin-bottom:6px;" data-i18n="disclaimer_title"></h3>
-          <p style="font-size:13px;color:var(--text-secondary);" data-i18n="disclaimer_body"></p>
-          <div style="margin-top:10px;display:flex;gap:16px;font-size:12.5px;">
-            <span class="ext-link" data-url="https://spicetify.app">Spicetify Official</span>
-            <span class="ext-link" data-url="https://github.com/spicetify/cli">Spicetify GitHub (LGPL-2.1)</span>
-            <span class="ext-link" data-url="https://www.spotify.com/legal/end-user-agreement/">Spotify Terms</span>
-            <span class="ext-link" data-url="https://autospicetify.pino007.fr">autospicetify.pino007.fr</span>
-          </div>
-        </div>
-        <div class="card">
-          <h3 style="color:#1ed760;margin-bottom:6px;" data-i18n="gdpr_title"></h3>
-          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;" data-i18n="gdpr_body"></p>
-          <div class="action-bar">
-            <button class="btn btn-secondary btn-sm" id="btn-gdpr-export" data-i18n="gdpr_export"></button>
-            <button class="btn btn-danger btn-sm" id="btn-gdpr-erase" data-i18n="gdpr_erase"></button>
-          </div>
-        </div>
-      </section>
-    </main>
+      </div>
+    </div>
   </div>
 
-  <div class="busy-overlay" id="busy"><div class="busy-box"><div class="spinner"></div><span id="busy-msg">Working...</span></div></div>
   <div class="toast" id="toast"></div>
 
   <script>/*__I18N__*/</script>
@@ -240,22 +146,22 @@
       if (!p) return;
       pending.delete(msg.id);
       if (msg.ok) p.resolve(msg.data);
-      else p.reject(new Error(msg.error || "Action failed"));
+      else p.reject(new Error(msg.error || "Error"));
     };
 
     function showToast(msg, isErr = false) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.className = "toast show" + (isErr ? " error" : "");
-      setTimeout(() => { t.className = "toast"; }, 3500);
+      setTimeout(() => { t.className = "toast"; }, 3200);
     }
 
-    async function withBusy(label, fn) {
-      document.getElementById("busy-msg").textContent = label;
+    async function runAction(fn, okMsg) {
       document.getElementById("busy").classList.add("show");
       try {
         const res = await fn();
-        await refreshState();
+        await refresh();
+        if (okMsg) showToast(okMsg);
         return res;
       } catch (e) {
         showToast(e.message, true);
@@ -264,122 +170,82 @@
       }
     }
 
-    function renderState(s) {
+    function render(s) {
       currentState = s;
       const dict = window.aspApplyI18n(s.config.language);
-      document.getElementById("top-lang").value = s.config.language;
+      document.getElementById("sel-lang").value = s.config.language;
 
-      // Dashboard cards
-      document.getElementById("st-spotify").textContent = s.spotify.version || (s.spotify.desktop_installed ? dict.installed : dict.missing);
-      const bSpot = document.getElementById("badge-spotify");
+      const dotSp = document.getElementById("dot-spotify");
+      const txtSp = document.getElementById("txt-spotify");
       if (s.spotify.store_installed) {
-        bSpot.className = "badge badge-warn";
-        bSpot.textContent = dict.store_warning;
+        dotSp.className = "pill-dot warn";
+        txtSp.textContent = dict.store_warning;
       } else if (s.spotify.desktop_installed) {
-        bSpot.className = "badge badge-ok";
-        bSpot.textContent = dict.installed;
+        dotSp.className = "pill-dot";
+        txtSp.textContent = s.spotify.version || dict.installed;
       } else {
-        bSpot.className = "badge badge-err";
-        bSpot.textContent = dict.missing;
+        dotSp.className = "pill-dot err";
+        txtSp.textContent = dict.missing;
       }
 
-      document.getElementById("st-spicetify").textContent = s.spicetify.cli_version || dict.missing;
-      const bSp = document.getElementById("badge-spicetify");
-      bSp.className = "badge " + (s.spicetify.cli_installed ? "badge-ok" : "badge-err");
-      bSp.textContent = s.spicetify.cli_installed ? dict.installed : dict.missing;
+      document.getElementById("dot-spice").className = "pill-dot" + (s.spicetify.cli_installed ? "" : " err");
+      document.getElementById("txt-spice").textContent = s.spicetify.cli_version || dict.missing;
 
-      document.getElementById("st-market").textContent = s.spicetify.marketplace_installed ? dict.installed : dict.missing;
-      const bMk = document.getElementById("badge-market");
-      bMk.className = "badge " + (s.spicetify.marketplace_installed ? "badge-ok" : "badge-warn");
-      bMk.textContent = s.spicetify.marketplace_installed ? dict.installed : dict.missing;
-
-      document.getElementById("st-backup").textContent = s.spicetify.backup_exists ? dict.installed : dict.missing;
-      const bBk = document.getElementById("badge-backup");
-      bBk.className = "badge " + (s.spicetify.backup_exists ? "badge-ok" : "badge-warn");
-      bBk.textContent = s.spicetify.backup_exists ? dict.installed : dict.missing;
-
-      // Automation
       document.getElementById("cfg-startup").checked = !!s.config.launch_at_startup;
       document.getElementById("cfg-reapply").checked = !!s.config.always_reapply_on_launch;
-      document.getElementById("cfg-repair-shortcuts").checked = !!s.config.repair_shortcuts_on_launch;
 
-      // Flags
-      document.querySelectorAll(".flag-chk").forEach((el) => {
-        el.checked = !!s.spicetify[el.dataset.flag];
-      });
-
-      // Themes
       const selTheme = document.getElementById("sel-theme");
       selTheme.innerHTML = "";
       s.spicetify.themes.forEach((th) => {
         const o = document.createElement("option");
         o.value = th.name;
-        o.textContent = th.name + (th.active ? " *" : "");
+        o.textContent = th.name;
         if (th.active) o.selected = true;
         selTheme.appendChild(o);
       });
       populateSchemes();
 
-      const tList = document.getElementById("themes-list");
-      tList.innerHTML = "";
-      s.spicetify.themes.forEach((th) => {
-        const row = document.createElement("div");
-        row.className = "item-row";
-        row.innerHTML = `<div><div class="item-name">${window.aspEscapeHtml(th.name)}</div><div class="item-meta">${window.aspEscapeHtml((th.color_schemes || []).join(", "))}</div></div>`;
-        const del = document.createElement("button");
-        del.className = "btn btn-danger btn-sm";
-        del.textContent = dict.uninstall_btn;
-        del.onclick = () => withBusy(dict.uninstall_btn, () => callNative("uninstall_theme", { name: th.name }));
-        row.appendChild(del);
-        tList.appendChild(row);
-      });
-
-      // Extensions
       const extList = document.getElementById("ext-list");
       extList.innerHTML = "";
-      if (s.spicetify.extensions.length === 0) {
-        extList.innerHTML = `<div class="item-meta">No standalone .js extensions found.</div>`;
-      }
       s.spicetify.extensions.forEach((ext) => {
         const row = document.createElement("div");
-        row.className = "item-row";
-        row.innerHTML = `<div><div class="item-name">${window.aspEscapeHtml(ext.name)}</div></div>`;
-        const btns = document.createElement("div");
-        btns.style.display = "flex";
-        btns.style.gap = "8px";
+        row.className = "item-line";
+        row.innerHTML = `<span class="pref-label">${window.aspEscapeHtml(ext.name)}</span>`;
+        const box = document.createElement("div");
+        box.style.display = "flex";
+        box.style.gap = "8px";
         const tog = document.createElement("button");
-        tog.className = "btn btn-sm " + (ext.enabled ? "btn-secondary" : "btn-primary");
+        tog.className = "btn btn-outline btn-sm";
         tog.textContent = ext.enabled ? dict.disable : dict.enable;
-        tog.onclick = () => withBusy(ext.name, () => callNative("toggle_extension", { name: ext.name, enable: !ext.enabled }));
+        tog.onclick = () => runAction(() => callNative("toggle_extension", { name: ext.name, enable: !ext.enabled }));
         const del = document.createElement("button");
         del.className = "btn btn-danger btn-sm";
         del.textContent = dict.uninstall_btn;
-        del.onclick = () => withBusy(ext.name, () => callNative("uninstall_extension", { name: ext.name }));
-        btns.append(tog, del);
-        row.appendChild(btns);
+        del.onclick = () => runAction(() => callNative("uninstall_extension", { name: ext.name }));
+        box.append(tog, del);
+        row.appendChild(box);
         extList.appendChild(row);
       });
 
-      // Custom Apps
       const appsList = document.getElementById("apps-list");
       appsList.innerHTML = "";
       s.spicetify.custom_apps.forEach((app) => {
         const row = document.createElement("div");
-        row.className = "item-row";
-        row.innerHTML = `<div><div class="item-name">${window.aspEscapeHtml(app.name)}</div></div>`;
-        const btns = document.createElement("div");
-        btns.style.display = "flex";
-        btns.style.gap = "8px";
+        row.className = "item-line";
+        row.innerHTML = `<span class="pref-label">${window.aspEscapeHtml(app.name)}</span>`;
+        const box = document.createElement("div");
+        box.style.display = "flex";
+        box.style.gap = "8px";
         const tog = document.createElement("button");
-        tog.className = "btn btn-sm " + (app.enabled ? "btn-secondary" : "btn-primary");
+        tog.className = "btn btn-outline btn-sm";
         tog.textContent = app.enabled ? dict.disable : dict.enable;
-        tog.onclick = () => withBusy(app.name, () => callNative("toggle_custom_app", { name: app.name, enable: !app.enabled }));
+        tog.onclick = () => runAction(() => callNative("toggle_custom_app", { name: app.name, enable: !app.enabled }));
         const del = document.createElement("button");
         del.className = "btn btn-danger btn-sm";
         del.textContent = dict.uninstall_btn;
-        del.onclick = () => withBusy(app.name, () => callNative("uninstall_custom_app", { name: app.name }));
-        btns.append(tog, del);
-        row.appendChild(btns);
+        del.onclick = () => runAction(() => callNative("uninstall_custom_app", { name: app.name }));
+        box.append(tog, del);
+        row.appendChild(box);
         appsList.appendChild(row);
       });
     }
@@ -399,13 +265,13 @@
       });
     }
 
-    async function refreshState() {
+    async function refresh() {
       const s = await callNative("get_state");
-      renderState(s);
+      render(s);
     }
 
     async function init() {
-      const langSel = document.getElementById("top-lang");
+      const langSel = document.getElementById("sel-lang");
       for (const [code, name] of Object.entries(window.ASP_LANG_NAMES)) {
         const o = document.createElement("option");
         o.value = code;
@@ -413,72 +279,35 @@
         langSel.appendChild(o);
       }
 
-      document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-          document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
-          btn.classList.add("active");
-          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-        });
-      });
+      langSel.onchange = () => runAction(() => callNative("set_language", { language: langSel.value }));
+      document.getElementById("cfg-startup").onchange = () => runAction(() =>
+        callNative("save_automation", { launch_at_startup: document.getElementById("cfg-startup").checked })
+      );
+      document.getElementById("cfg-reapply").onchange = () => runAction(() =>
+        callNative("save_automation", { always_reapply_on_launch: document.getElementById("cfg-reapply").checked })
+      );
 
-      langSel.addEventListener("change", () => {
-        withBusy("...", () => callNative("set_language", { language: langSel.value }));
-      });
-
-      document.getElementById("sel-theme").addEventListener("change", populateSchemes);
-      document.getElementById("btn-apply-theme").onclick = () => withBusy("Applying theme...", () =>
+      document.getElementById("sel-theme").onchange = populateSchemes;
+      document.getElementById("btn-apply-theme").onclick = () => runAction(() =>
         callNative("set_theme", {
           theme: document.getElementById("sel-theme").value,
           scheme: document.getElementById("sel-scheme").value
-        })
+        }), "Applied"
       );
 
-      document.getElementById("side-launch-spice").onclick = () => callNative("launch_spicetify");
-      document.getElementById("btn-dash-launch").onclick = () => callNative("launch_spicetify");
-      document.getElementById("btn-dash-fix").onclick = () => withBusy("spicetify backup apply...", () => callNative("backup_apply").then(() => showToast("Spicetify applied!")));
-      document.getElementById("btn-dash-restore").onclick = () => withBusy("spicetify restore...", () => callNative("restore_vanilla").then(() => showToast("Vanilla Spotify restored!")));
+      document.getElementById("btn-launch").onclick = () => callNative("launch_spicetify");
+      document.getElementById("btn-fix").onclick = () => runAction(() => callNative("backup_apply"), "Applied");
+      document.getElementById("btn-market").onclick = () => runAction(() => callNative("install_marketplace"), "Marketplace installed");
+      document.getElementById("btn-bk-create").onclick = () => runAction(() => callNative("create_backup"), "Backup created");
+      document.getElementById("btn-bk-restore").onclick = () => runAction(() => callNative("restore_vanilla"), "Restored");
+      document.getElementById("btn-bk-export").onclick = () => runAction(() => callNative("export_backup_zip"));
+      document.getElementById("btn-bk-import").onclick = () => runAction(() => callNative("import_backup_zip"), "Imported");
+      document.getElementById("btn-upgrade").onclick = () => runAction(() => callNative("upgrade_cli"), "Updated");
+      document.getElementById("btn-hot").onclick = () => runAction(() => callNative("hot_update"), "Reloaded");
+      document.getElementById("btn-gdpr-export").onclick = () => callNative("export_gdpr");
+      document.getElementById("btn-gdpr-erase").onclick = () => runAction(() => callNative("erase_gdpr"), "Erased");
 
-      document.getElementById("btn-save-auto").onclick = () => withBusy("Saving...", () =>
-        callNative("save_automation", {
-          launch_at_startup: document.getElementById("cfg-startup").checked,
-          always_reapply_on_launch: document.getElementById("cfg-reapply").checked,
-          repair_shortcuts_on_launch: document.getElementById("cfg-repair-shortcuts").checked
-        }).then(() => showToast((window.ASP_I18N[currentState.config.language] || window.ASP_I18N.en).saved_ok))
-      );
-
-      document.getElementById("btn-bk-create").onclick = () => withBusy("spicetify backup...", () => callNative("create_backup").then(() => showToast("Backup created")));
-      document.getElementById("btn-bk-apply").onclick = () => withBusy("spicetify backup apply...", () => callNative("backup_apply").then(() => showToast("Applied!")));
-      document.getElementById("btn-bk-restore").onclick = () => withBusy("spicetify restore...", () => callNative("restore_vanilla").then(() => showToast("Restored!")));
-      document.getElementById("btn-bk-clear").onclick = () => withBusy("Clearing backup...", () => callNative("clear_backup").then(() => showToast("Backup cleared")));
-      document.getElementById("btn-bk-export").onclick = () => withBusy("Exporting ZIP...", () => callNative("export_backup_zip").then((p) => { if (p) showToast("Exported: " + p); }));
-      document.getElementById("btn-bk-import").onclick = () => withBusy("Importing ZIP...", () => callNative("import_backup_zip").then((p) => { if (p) showToast("Restored backup!"); }));
-
-      document.getElementById("btn-install-market").onclick = () => withBusy("Installing Marketplace...", () => callNative("install_marketplace").then(() => showToast("Marketplace installed!")));
-      document.getElementById("btn-m-upgrade").onclick = () => withBusy("Upgrading Spicetify CLI...", () => callNative("upgrade_cli").then(() => showToast("Spicetify CLI updated!")));
-      document.getElementById("btn-m-hot").onclick = () => withBusy("Hot reloading...", () => callNative("hot_update").then(() => showToast("Updated!")));
-      document.getElementById("btn-m-shortcuts").onclick = () => withBusy("Repairing shortcuts...", () => callNative("repair_shortcuts").then(() => showToast("Shortcuts repaired!")));
-      document.getElementById("btn-m-spotify").onclick = () => withBusy("Reinstalling Spotify Desktop...", () => callNative("reinstall_spotify").then(() => showToast("Spotify Desktop reinstalled!")));
-
-      document.querySelectorAll(".flag-chk").forEach((el) => {
-        el.addEventListener("change", () => withBusy("Updating flag...", () =>
-          callNative("set_flag", { key: el.dataset.flag, enabled: el.checked })
-        ));
-      });
-
-      document.getElementById("btn-gdpr-export").onclick = () => callNative("export_gdpr").then((p) => { if (p) showToast("GDPR Export saved: " + p); });
-      document.getElementById("btn-gdpr-erase").onclick = () => withBusy("Erasing local data...", () => callNative("erase_gdpr").then(() => showToast("Local data erased")));
-
-      document.querySelectorAll(".ext-link").forEach((el) => {
-        el.addEventListener("click", () => callNative("open_url", { url: el.dataset.url }));
-      });
-      document.getElementById("btn-min").addEventListener("click", () => callNative("win_minimize"));
-      document.getElementById("btn-close").addEventListener("click", () => callNative("win_close"));
-      document.getElementById("titlebar").addEventListener("mousedown", (e) => {
-        if (!e.target.closest("button, select")) callNative("win_drag");
-      });
-
-      await refreshState();
+      await refresh();
     }
 
     init();

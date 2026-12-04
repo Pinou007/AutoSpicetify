@@ -2,44 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
   <title>Uninstall AutoSpicetify</title>
   <style>/*__STYLES__*/
-    body { display: flex; flex-direction: column; height: 100vh; }
-    .box { flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+    body { display: flex; flex-direction: column; height: 100vh; padding: 26px 28px; justify-content: space-between; }
     h1 { font-size: 20px; font-weight: 800; }
-    .sub { font-size: 13px; color: var(--text-secondary); }
   </style>
 </head>
 <body>
-  <header class="titlebar" id="titlebar">
-    <div class="titlebar-brand"><span>AutoSpicetify Uninstaller</span></div>
-    <div class="titlebar-actions">
-      <button class="win-btn close" id="btn-close" aria-label="Close">&#x2715;</button>
-    </div>
-  </header>
-
-  <main class="box" id="view-confirm">
+  <div id="view-confirm" style="display:flex;flex-direction:column;gap:18px;">
     <h1 data-i18n="uninstall_app_title">Uninstall AutoSpicetify</h1>
-    <p class="sub" data-i18n="gdpr_body"></p>
-    <div class="option-row">
-      <span class="option-title" data-i18n="uninstall_restore_opt"></span>
+    <div class="pref-row">
+      <span class="pref-label" data-i18n="uninstall_restore_opt"></span>
       <label class="switch"><input type="checkbox" id="opt-restore" checked /><span class="slider"></span></label>
     </div>
-    <div class="option-row">
-      <span class="option-title" data-i18n="uninstall_gdpr_opt"></span>
+    <div class="pref-row">
+      <span class="pref-label" data-i18n="uninstall_gdpr_opt"></span>
       <label class="switch"><input type="checkbox" id="opt-gdpr" checked /><span class="slider"></span></label>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
-      <button class="btn btn-secondary" id="btn-cancel" data-i18n="close"></button>
+      <button class="btn btn-outline" id="btn-cancel" data-i18n="close"></button>
       <button class="btn btn-danger" id="btn-go" data-i18n="uninstall_confirm"></button>
     </div>
-  </main>
+  </div>
 
-  <main class="box" id="view-done" style="display:none;align-items:center;text-align:center;">
+  <div id="view-done" style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;flex:1;text-align:center;">
     <h1 data-i18n="uninstall_done"></h1>
     <button class="btn btn-primary" id="btn-finish" data-i18n="close"></button>
-  </main>
+  </div>
 
   <script>/*__I18N__*/</script>
   <script>
@@ -63,11 +53,7 @@
       const info = await callNative("init_info").catch(() => ({ language: "en" }));
       window.aspApplyI18n(info.language || "en");
       document.getElementById("btn-cancel").onclick = () => callNative("win_close");
-      document.getElementById("btn-close").onclick = () => callNative("win_close");
       document.getElementById("btn-finish").onclick = () => callNative("win_close");
-      document.getElementById("titlebar").addEventListener("mousedown", (e) => {
-        if (!e.target.closest("button")) callNative("win_drag");
-      });
       document.getElementById("btn-go").onclick = async () => {
         document.getElementById("btn-go").disabled = true;
         await callNative("run_uninstall", {

@@ -88,9 +88,9 @@ fn main() {
 
     let window = WindowBuilder::new()
         .with_title("Uninstall AutoSpicetify")
-        .with_decorations(false)
+        .with_decorations(true)
         .with_resizable(false)
-        .with_inner_size(LogicalSize::new(500.0, 340.0))
+        .with_inner_size(LogicalSize::new(460.0, 300.0))
         .build(&event_loop)
         .expect("Failed creating uninstaller window");
 

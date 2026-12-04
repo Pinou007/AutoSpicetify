@@ -46,18 +46,15 @@ struct InstallOpts {
     language: String,
     install_dir: String,
     launch_at_startup: bool,
-    always_reapply_on_launch: bool,
     install_marketplace: bool,
-    replace_shortcuts: bool,
-    clean_reinstall_spotify: bool,
-    gdpr_consent_accepted: bool,
+    accepted_terms: bool,
 }
 
-fn emit_progress(proxy: &EventLoopProxy<UserEvent>, stage: u8, percent: u8, message: &str, done: bool, error: Option<&str>) {
+fn emit_progress(proxy: &EventLoopProxy<UserEvent>, percent: u8, message: &str, done: bool, error: Option<&str>) {
+    config::append_install_log(message);
     let ev = json!({
         "event": "install_progress",
         "data": {
-            "stage": stage,
             "percent": percent,
             "message": message,
             "done": done,
@@ -120,8 +117,8 @@ fn deploy_binaries(install_dir: &Path) -> Result<(), String> {
 }
 
 fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Result<PathBuf, String> {
-    if !opts.gdpr_consent_accepted {
-        return Err("GDPR consent must be accepted before installation".to_string());
+    if !opts.accepted_terms {
+        return Err("Terms must be accepted before installation".to_string());
     }
     let install_dir = if opts.install_dir.trim().is_empty() {
         config::default_install_dir()
@@ -129,46 +126,43 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
         PathBuf::from(opts.install_dir.trim())
     };
 
-    // Stage 1: Inspect & uninstall Store / existing Spotify if requested
-    emit_progress(proxy, 1, 10, "Checking existing Spotify installations...", false, None);
+    emit_progress(proxy, 12, "Checking Spotify...", false, None);
     let sp_status = spotify::detect_spotify_status();
-    let must_reinstall_spotify = opts.clean_reinstall_spotify || sp_status.store_installed || !sp_status.desktop_installed;
-    if must_reinstall_spotify && (sp_status.store_installed || sp_status.desktop_installed) {
+    if sp_status.store_installed {
+        emit_progress(proxy, 20, "Removing Microsoft Store Spotify...", false, None);
         spotify::uninstall_existing_spotify(&mut |msg| {
-            emit_progress(proxy, 1, 20, msg, false, None);
+            config::append_install_log(msg);
         })?;
-    }
-
-    // Stage 2: Install official Desktop Spotify (non-Store)
-    if must_reinstall_spotify || !sp_status.desktop_installed {
-        emit_progress(proxy, 2, 30, "Downloading official non-Store Spotify Desktop...", false, None);
+        emit_progress(proxy, 35, "Installing Spotify Desktop...", false, None);
         spotify::install_official_desktop_spotify(&mut |msg| {
-            emit_progress(proxy, 2, 42, msg, false, None);
+            config::append_install_log(msg);
+        })?;
+    } else if !sp_status.desktop_installed {
+        emit_progress(proxy, 30, "Installing Spotify Desktop...", false, None);
+        spotify::install_official_desktop_spotify(&mut |msg| {
+            config::append_install_log(msg);
         })?;
     } else {
-        emit_progress(proxy, 2, 45, "Official Desktop Spotify verified.", false, None);
+        config::append_install_log("Existing Desktop Spotify detected; skipping reinstall.");
     }
 
-    // Stage 3: Install verified Spicetify CLI & Marketplace
-    emit_progress(proxy, 3, 55, "Installing Spicetify CLI (SHA-256 verified)...", false, None);
+    emit_progress(proxy, 55, "Installing Spicetify...", false, None);
     spicetify::install_or_upgrade_spicetify_cli(&mut |msg| {
-        emit_progress(proxy, 3, 62, msg, false, None);
+        config::append_install_log(msg);
     })?;
     spicetify::initialize_spicetify_config()?;
 
     if opts.install_marketplace {
-        emit_progress(proxy, 3, 70, "Installing Spicetify Marketplace...", false, None);
+        emit_progress(proxy, 70, "Installing Marketplace...", false, None);
         spicetify::install_marketplace(&mut |msg| {
-            emit_progress(proxy, 3, 74, msg, false, None);
+            config::append_install_log(msg);
         })?;
     }
 
-    // Stage 4: Backup & apply Spicetify patches
-    emit_progress(proxy, 4, 82, "Running spicetify backup apply...", false, None);
+    emit_progress(proxy, 84, "Applying Spicetify...", false, None);
     spicetify::backup_and_apply()?;
 
-    // Stage 5: Deploy AutoSpicetify, Spicetify launcher, shortcuts & Windows Programs
-    emit_progress(proxy, 5, 90, "Deploying AutoSpicetify & Spicetify launcher...", false, None);
+    emit_progress(proxy, 92, "Finishing setup...", false, None);
     deploy_binaries(&install_dir)?;
 
     let latest_sp = spotify::detect_spotify_status();
@@ -177,9 +171,9 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
         language: config::normalize_lang_tag(&opts.language),
         install_dir: install_dir.to_string_lossy().to_string(),
         launch_at_startup: opts.launch_at_startup,
-        always_reapply_on_launch: opts.always_reapply_on_launch,
-        smart_patch_only_on_update: !opts.always_reapply_on_launch,
-        repair_shortcuts_on_launch: opts.replace_shortcuts,
+        always_reapply_on_launch: true,
+        smart_patch_only_on_update: false,
+        repair_shortcuts_on_launch: true,
         install_marketplace: opts.install_marketplace,
         gdpr_consent_accepted: true,
         gdpr_consent_timestamp_utc: Some(config::utc_timestamp_now()),
@@ -189,12 +183,9 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
     config::save_config(&cfg)?;
 
     system::set_startup_enabled(&install_dir, opts.launch_at_startup)?;
-    if opts.replace_shortcuts {
-        emit_progress(proxy, 5, 96, "Replacing Spotify shortcuts & registering Windows Programs...", false, None);
-        system::install_shortcuts_and_programs(&install_dir)?;
-    }
+    system::install_shortcuts_and_programs(&install_dir)?;
 
-    emit_progress(proxy, 5, 100, "Installation completed successfully!", true, None);
+    emit_progress(proxy, 100, "Ready!", true, None);
     Ok(install_dir)
 }
 
@@ -231,10 +222,10 @@ fn main() {
     let proxy = event_loop.create_proxy();
 
     let window = WindowBuilder::new()
-        .with_title("AutoSpicetify Installer")
-        .with_decorations(false)
+        .with_title("AutoSpicetify")
+        .with_decorations(true)
         .with_resizable(false)
-        .with_inner_size(LogicalSize::new(720.0, 560.0))
+        .with_inner_size(LogicalSize::new(560.0, 520.0))
         .build(&event_loop)
         .expect("Failed creating installer window");
 
@@ -290,7 +281,7 @@ fn main() {
                                         })));
                                     }
                                     Err(err) => {
-                                        emit_progress(&proxy_c, 0, 0, &err, false, Some(&err));
+                                        emit_progress(&proxy_c, 0, &err, false, Some(&err));
                                         let _ = proxy_c.send_event(UserEvent::IpcReply(json!({
                                             "id": id, "ok": false, "error": err
                                         })));

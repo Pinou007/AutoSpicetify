@@ -85,6 +85,23 @@ pub fn log_path() -> PathBuf {
     config_dir().join("logs").join("autospicetify.log")
 }
 
+/// Returns the installer log path (`logs/install.log`).
+pub fn install_log_path() -> PathBuf {
+    config_dir().join("logs").join("install.log")
+}
+
+/// Append a line to the installer log file (`install.log`).
+pub fn append_install_log(msg: &str) {
+    let p = install_log_path();
+    if let Some(parent) = p.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(&p) {
+        use std::io::Write;
+        let _ = writeln!(f, "[{}] {}", utc_timestamp_now(), msg);
+    }
+}
+
 /// Load config from a specific path (useful for unit tests and isolation).
 pub fn load_config_from(path: &Path) -> AutoSpicetifyConfig {
     match fs::read_to_string(path) {
