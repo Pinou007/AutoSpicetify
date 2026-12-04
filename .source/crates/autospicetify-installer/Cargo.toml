@@ -1,0 +1,26 @@
+[package]
+name = "autospicetify-installer"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "AutoSpicetify-Installer"
+path = "src/main.rs"
+
+[features]
+default = []
+embed-payload = []
+
+[dependencies]
+autospicetify-core = { path = "../autospicetify-core" }
+serde.workspace = true
+serde_json.workspace = true
+zip.workspace = true
+tao.workspace = true
+wry.workspace = true
+rfd.workspace = true
+
+[target.'cfg(windows)'.build-dependencies]
+tauri-winres.workspace = true

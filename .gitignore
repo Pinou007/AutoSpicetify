@@ -1,0 +1,6 @@
+.source/target/
+.source/dist/
+release/
+*.tmp
+*.log
+.sauvegard/*.zip

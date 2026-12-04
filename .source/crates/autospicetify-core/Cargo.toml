@@ -1,0 +1,20 @@
+[package]
+name = "autospicetify-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+ureq.workspace = true
+sha2.workspace = true
+hex.workspace = true
+zip.workspace = true
+flate2.workspace = true
+tar.workspace = true
+dirs.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+winreg.workspace = true

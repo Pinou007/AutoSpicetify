@@ -1,0 +1,19 @@
+[package]
+name = "spicetify-launcher"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "Spicetify"
+path = "src/main.rs"
+
+[dependencies]
+autospicetify-core = { path = "../autospicetify-core" }
+serde_json.workspace = true
+tao.workspace = true
+wry.workspace = true
+
+[target.'cfg(windows)'.build-dependencies]
+tauri-winres.workspace = true

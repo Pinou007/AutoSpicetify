@@ -1,0 +1,359 @@
+//! OS integration: startup registration, shortcut replacement, Windows Programs registry, and Spicetify launch flow.
+
+use crate::config::{append_local_log, load_config, save_config, AutoSpicetifyConfig};
+use crate::{APP_VERSION, PUBLISHER, WEBSITE_URL};
+use crate::spicetify::{backup_and_apply, find_spicetify_bin, initialize_spicetify_config};
+use crate::spotify::{detect_spotify_status, launch_spotify_client};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+#[cfg(target_os = "windows")]
+use std::os::windows::process::CommandExt;
+
+/// Configure auto-launch of Spicetify at OS login.
+pub fn set_startup_enabled(install_dir: &Path, enabled: bool) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        let hkcu = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER);
+        let (run_key, _) = hkcu
+            .create_subkey(r"Software\Microsoft\Windows\CurrentVersion\Run")
+            .map_err(|e| format!("Failed opening Run key: {e}"))?;
+
+        // Prevent vanilla Spotify from bypassing AutoSpicetify on startup
+        let _ = run_key.delete_value("Spotify");
+
+        if enabled {
+            let exe = install_dir.join("Spicetify.exe");
+            let val = format!("\"{}\"", exe.to_string_lossy());
+            run_key
+                .set_value("Spicetify", &val)
+                .map_err(|e| format!("Failed writing Spicetify Run key: {e}"))?;
+        } else {
+            let _ = run_key.delete_value("Spicetify");
+        }
+        Ok(())
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let agents_dir = dirs::home_dir()
+            .ok_or("No home dir")?
+            .join("Library/LaunchAgents");
+        let plist_path = agents_dir.join("fr.pino007.autospicetify.launcher.plist");
+        if enabled {
+            fs::create_dir_all(&agents_dir).map_err(|e| format!("LaunchAgents dir error: {e}"))?;
+            let bin = install_dir.join("Spicetify");
+            let plist = format!(
+                r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>fr.pino007.autospicetify.launcher</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>{}</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>
+"#,
+                bin.to_string_lossy()
+            );
+            fs::write(&plist_path, plist).map_err(|e| format!("Write LaunchAgent error: {e}"))?;
+        } else if plist_path.exists() {
+            let _ = fs::remove_file(&plist_path);
+        }
+        Ok(())
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    {
+        let _ = (install_dir, enabled);
+        Ok(())
+    }
+}
+
+/// Create or repair Spicetify & AutoSpicetify shortcuts (replacing Spotify shortcuts).
+pub fn install_shortcuts_and_programs(install_dir: &Path) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        let spicetify_exe = install_dir.join("Spicetify.exe");
+        let auto_exe = install_dir.join("AutoSpicetify.exe");
+        let spicetify_ico = install_dir.join("spicetify.ico");
+        let auto_ico = install_dir.join("autospicetify.ico");
+
+        // Remove legacy Spotify shortcuts and place Spicetify shortcut
+        for dir in windows_shortcut_dirs() {
+            let old_spotify = dir.join("Spotify.lnk");
+            if old_spotify.exists() {
+                let _ = fs::remove_file(&old_spotify);
+            }
+            let spicetify_lnk = dir.join("Spicetify.lnk");
+            let _ = create_windows_shortcut(
+                &spicetify_lnk,
+                &spicetify_exe,
+                &spicetify_ico,
+                "Launch Spotify with Spicetify (auto-restored by AutoSpicetify)",
+            );
+        }
+
+        // Create AutoSpicetify shortcut in Start Menu and User Desktop
+        if let Some(desktop) = dirs::desktop_dir() {
+            let _ = create_windows_shortcut(
+                &desktop.join("AutoSpicetify.lnk"),
+                &auto_exe,
+                &auto_ico,
+                "Configure AutoSpicetify & Spicetify",
+            );
+        }
+        if let Some(start_programs) = windows_user_start_programs() {
+            let _ = create_windows_shortcut(
+                &start_programs.join("AutoSpicetify.lnk"),
+                &auto_exe,
+                &auto_ico,
+                "Configure AutoSpicetify & Spicetify",
+            );
+        }
+        if let Some(common_programs) = windows_common_start_programs() {
+            let _ = create_windows_shortcut(
+                &common_programs.join("AutoSpicetify.lnk"),
+                &auto_exe,
+                &auto_ico,
+                "Configure AutoSpicetify & Spicetify",
+            );
+        }
+
+        register_windows_uninstall_entries(install_dir)?;
+        Ok(())
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = install_dir;
+        Ok(())
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    {
+        let _ = install_dir;
+        Ok(())
+    }
+}
+
+/// Lightweight shortcut repair if a Spotify update recreated `Spotify.lnk`.
+pub fn repair_shortcuts_if_needed(install_dir: &Path) {
+    #[cfg(target_os = "windows")]
+    {
+        let spicetify_exe = install_dir.join("Spicetify.exe");
+        let spicetify_ico = install_dir.join("spicetify.ico");
+        if !spicetify_exe.exists() {
+            return;
+        }
+        for dir in windows_shortcut_dirs() {
+            let old_spotify = dir.join("Spotify.lnk");
+            if old_spotify.exists() {
+                let _ = fs::remove_file(&old_spotify);
+            }
+            let spicetify_lnk = dir.join("Spicetify.lnk");
+            if !spicetify_lnk.exists() {
+                let _ = create_windows_shortcut(
+                    &spicetify_lnk,
+                    &spicetify_exe,
+                    &spicetify_ico,
+                    "Launch Spotify with Spicetify (auto-restored by AutoSpicetify)",
+                );
+            }
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = install_dir;
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn windows_user_start_programs() -> Option<PathBuf> {
+    dirs::config_dir().map(|d| d.join(r"Microsoft\Windows\Start Menu\Programs"))
+}
+
+#[cfg(target_os = "windows")]
+fn windows_common_start_programs() -> Option<PathBuf> {
+    std::env::var("ProgramData")
+        .ok()
+        .map(|d| PathBuf::from(d).join(r"Microsoft\Windows\Start Menu\Programs"))
+}
+
+#[cfg(target_os = "windows")]
+fn windows_shortcut_dirs() -> Vec<PathBuf> {
+    let mut dirs_list = Vec::new();
+    if let Some(d) = dirs::desktop_dir() {
+        dirs_list.push(d);
+    }
+    if let Ok(pub_dir) = std::env::var("PUBLIC") {
+        let p = PathBuf::from(pub_dir).join("Desktop");
+        if p.exists() {
+            dirs_list.push(p);
+        }
+    }
+    if let Some(p) = windows_user_start_programs() {
+        dirs_list.push(p);
+    }
+    if let Some(p) = windows_common_start_programs() {
+        dirs_list.push(p);
+    }
+    dirs_list
+}
+
+#[cfg(target_os = "windows")]
+fn create_windows_shortcut(
+    lnk_path: &Path,
+    target_path: &Path,
+    icon_path: &Path,
+    description: &str,
+) -> Result<(), String> {
+    if let Some(parent) = lnk_path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let work_dir = target_path
+        .parent()
+        .map(|p| p.to_string_lossy().to_string())
+        .unwrap_or_default();
+
+    // Pass all paths via environment variables to avoid shell/PowerShell quoting injection
+    let out = std::process::Command::new("powershell.exe")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            "$s=(New-Object -COM WScript.Shell).CreateShortcut($env:ASP_LNK);$s.TargetPath=$env:ASP_TGT;$s.WorkingDirectory=$env:ASP_WRK;$s.IconLocation=$env:ASP_ICO;$s.Description=$env:ASP_DSC;$s.Save()",
+        ])
+        .env("ASP_LNK", lnk_path)
+        .env("ASP_TGT", target_path)
+        .env("ASP_WRK", &work_dir)
+        .env("ASP_ICO", if icon_path.exists() { icon_path.as_os_str() } else { target_path.as_os_str() })
+        .env("ASP_DSC", description)
+        .creation_flags(crate::security::CREATE_NO_WINDOW)
+        .output()
+        .map_err(|e| format!("Shortcut creation failed: {e}"))?;
+
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).to_string())
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn register_windows_uninstall_entries(install_dir: &Path) -> Result<(), String> {
+    let uninstaller = install_dir.join("AutoSpicetify-Uninstaller.exe");
+    let auto_ico = install_dir.join("autospicetify.ico");
+    let spice_ico = install_dir.join("spicetify.ico");
+    let install_str = install_dir.to_string_lossy().to_string();
+
+    // Try HKLM first (when running elevated), fall back to HKCU
+    let root = match winreg::RegKey::predef(winreg::enums::HKEY_LOCAL_MACHINE)
+        .create_subkey(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall")
+    {
+        Ok((k, _)) => k,
+        Err(_) => winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER)
+            .create_subkey(r"Software\Microsoft\Windows\CurrentVersion\Uninstall")
+            .map_err(|e| format!("Uninstall key error: {e}"))?
+            .0,
+    };
+
+    // Entry 1: AutoSpicetify (Configuration Manager & Guardian)
+    if let Ok((k, _)) = root.create_subkey("AutoSpicetify") {
+        let _ = k.set_value("DisplayName", &"AutoSpicetify");
+        let _ = k.set_value("DisplayVersion", &APP_VERSION);
+        let _ = k.set_value("Publisher", &PUBLISHER);
+        let _ = k.set_value("URLInfoAbout", &WEBSITE_URL);
+        let _ = k.set_value("InstallLocation", &install_str);
+        let _ = k.set_value("DisplayIcon", &auto_ico.to_string_lossy().to_string());
+        let _ = k.set_value("UninstallString", &format!("\"{}\"", uninstaller.to_string_lossy()));
+        let _ = k.set_value("QuietUninstallString", &format!("\"{}\" --silent", uninstaller.to_string_lossy()));
+        let _ = k.set_value("NoModify", &1u32);
+        let _ = k.set_value("NoRepair", &1u32);
+    }
+
+    // Entry 2: Spicetify (Launcher replacing Spotify)
+    if let Ok((k, _)) = root.create_subkey("Spicetify") {
+        let _ = k.set_value("DisplayName", &"Spicetify (via AutoSpicetify)");
+        let _ = k.set_value("DisplayVersion", &APP_VERSION);
+        let _ = k.set_value("Publisher", &PUBLISHER);
+        let _ = k.set_value("URLInfoAbout", &"https://spicetify.app");
+        let _ = k.set_value("InstallLocation", &install_str);
+        let _ = k.set_value("DisplayIcon", &spice_ico.to_string_lossy().to_string());
+        let _ = k.set_value("UninstallString", &format!("\"{}\"", uninstaller.to_string_lossy()));
+        let _ = k.set_value("NoModify", &1u32);
+        let _ = k.set_value("NoRepair", &1u32);
+    }
+
+    Ok(())
+}
+
+/// Remove all AutoSpicetify shortcuts, startup keys, and Windows Uninstall entries.
+pub fn cleanup_shortcuts_and_registry(install_dir: &Path) {
+    let _ = set_startup_enabled(install_dir, false);
+    #[cfg(target_os = "windows")]
+    {
+        for dir in windows_shortcut_dirs() {
+            let _ = fs::remove_file(dir.join("Spicetify.lnk"));
+            let _ = fs::remove_file(dir.join("AutoSpicetify.lnk"));
+        }
+        for hkey in [
+            winreg::enums::HKEY_LOCAL_MACHINE,
+            winreg::enums::HKEY_CURRENT_USER,
+        ] {
+            let sub = if hkey == winreg::enums::HKEY_LOCAL_MACHINE {
+                r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
+            } else {
+                r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
+            };
+            if let Ok(k) = winreg::RegKey::predef(hkey).open_subkey_with_flags(
+                sub,
+                winreg::enums::KEY_WRITE,
+            ) {
+                let _ = k.delete_subkey_all("AutoSpicetify");
+                let _ = k.delete_subkey_all("Spicetify");
+            }
+        }
+    }
+}
+
+/// Full launch flow executed whenever the user opens `Spicetify`:
+/// 1. If Spotify is not already running, optionally re-apply/restore Spicetify patches cleanly.
+/// 2. Repair shortcuts if a Spotify update recreated `Spotify.lnk`.
+/// 3. Launch patched Spotify Desktop.
+pub fn launch_spicetify_flow(status_cb: &mut dyn FnMut(&str)) -> Result<(), String> {
+    let mut cfg: AutoSpicetifyConfig = load_config();
+    let install_dir = PathBuf::from(&cfg.install_dir);
+
+    if cfg.repair_shortcuts_on_launch {
+        repair_shortcuts_if_needed(&install_dir);
+    }
+
+    let sp_status = detect_spotify_status();
+    if !sp_status.is_running {
+        let version_changed = sp_status.version.is_some()
+            && sp_status.version != cfg.last_patched_spotify_version;
+
+        let needs_patch = cfg.always_reapply_on_launch || version_changed || !cfg.smart_patch_only_on_update;
+        if needs_patch && find_spicetify_bin().is_some() {
+            status_cb("Restoring & applying Spicetify...");
+            append_local_log(&cfg, "Running spicetify backup apply before launching Spotify");
+            let _ = initialize_spicetify_config();
+            match backup_and_apply() {
+                Ok(_) => {
+                    cfg.last_patched_spotify_version = sp_status.version.clone();
+                    let _ = save_config(&cfg);
+                }
+                Err(err) => {
+                    append_local_log(&cfg, &format!("backup_and_apply warning: {err}"));
+                }
+            }
+        }
+    }
+
+    status_cb("Opening Spicetify...");
+    launch_spotify_client()
+}

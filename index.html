@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;" />
+  <meta name="description" content="AutoSpicetify — Open-source fan-made installer & automatic restoration launcher for Spicetify on Windows and macOS." />
+  <title>AutoSpicetify — Install &amp; Auto-Restore Spicetify</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #181818;
+      --elevated: #242424;
+      --green: #1db954;
+      --green-hover: #1ed760;
+      --spice: #ff5733;
+      --pink: #e91e63;
+      --text: #ffffff;
+      --muted: #b3b3b3;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 80% 10%, rgba(255, 87, 51, 0.16), transparent 42%),
+                  radial-gradient(circle at 15% 85%, rgba(29, 185, 84, 0.16), transparent 44%),
+                  var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 20px;
+      line-height: 1.55;
+    }
+    header {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
+    .pill {
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(255, 87, 51, 0.16); color: #ff8a65; border: 1px solid rgba(255, 87, 51, 0.4);
+    }
+    nav { display: flex; gap: 16px; flex-wrap: wrap; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 600; transition: color 0.15s; }
+    nav a:hover { color: #fff; }
+    main {
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      margin: 42px 0;
+    }
+    .hero-icon { width: 92px; height: 92px; filter: drop-shadow(0 12px 28px rgba(255, 87, 51, 0.25)); }
+    h1 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 900; letter-spacing: -0.03em; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 580px; }
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--green); color: #000; font-weight: 800; font-size: 16px;
+      padding: 15px 34px; border-radius: 999px; text-decoration: none; border: none; cursor: pointer;
+      transition: transform 0.14s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cta-btn:hover { background: var(--green-hover); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(29, 185, 84, 0.35); }
+    .curl-card {
+      width: 100%; max-width: 640px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; text-align: left;
+    }
+    .curl-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .curl-tab {
+      background: var(--elevated); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .curl-tab.active { background: rgba(29, 185, 84, 0.18); color: #1ed760; border-color: rgba(29, 185, 84, 0.45); }
+    .code-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #0b0b0d; border-radius: 8px; padding: 10px 12px;
+      font-family: Consolas, "JetBrains Mono", monospace; font-size: 12.5px; color: #a7f3d0;
+      overflow-x: auto;
+    }
+    .copy-btn {
+      background: var(--elevated); color: #fff; border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+    .copy-btn:hover { background: #323238; }
+    .official-links { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .sec-link {
+      padding: 9px 18px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+      color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; transition: background 0.15s;
+    }
+    .sec-link:hover { background: var(--elevated); }
+    footer {
+      width: 100%; max-width: 880px; border-top: 1px solid var(--border); padding-top: 18px;
+      font-size: 12px; color: var(--muted); text-align: center; display: flex; flex-direction: column; gap: 6px;
+    }
+    footer a { color: #1ed760; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+        <circle cx="128" cy="128" r="115" fill="#FF5E3A"/>
+        <circle cx="128" cy="128" r="98" fill="#121212"/>
+        <path d="M68 106C101 92 146 95 178 115" stroke="#FFF" stroke-width="17" stroke-linecap="round"/>
+        <path d="M76 135C104 124 140 126 167 142" stroke="#FF7648" stroke-width="15" stroke-linecap="round"/>
+        <circle cx="194" cy="194" r="46" fill="#1DB954"/>
+      </svg>
+      <span>AutoSpicetify</span>
+      <span class="pill">Spicetify Guardian</span>
+    </div>
+    <nav>
+      <a href="https://spicetify.app" target="_blank" rel="noopener noreferrer">Official Spicetify</a>
+      <a href="https://github.com/spicetify/cli" target="_blank" rel="noopener noreferrer">Spicetify GitHub</a>
+      <a href="https://spicetify.app/docs/getting-started" target="_blank" rel="noopener noreferrer">Spicetify Docs</a>
+      <a href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">Source Code</a>
+    </nav>
+  </header>
+
+  <main>
+    <svg class="hero-icon" viewBox="0 0 256 256" fill="none" aria-label="AutoSpicetify logo">
+      <defs>
+        <linearGradient id="g" x1="128" y1="12" x2="128" y2="244" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FF5E3A"/><stop offset="100%" stop-color="#E91E63"/>
+        </linearGradient>
+      </defs>
+      <circle cx="128" cy="128" r="115" fill="url(#g)"/>
+      <circle cx="128" cy="128" r="100" fill="#121212"/>
+      <path d="M68 106C101 92 146 95 178 115" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+      <path d="M76 135C104 124 140 126 167 142" stroke="#FF7648" stroke-width="15" stroke-linecap="round"/>
+      <path d="M84 162C106 154 133 156 155 168" stroke="#FF485C" stroke-width="13" stroke-linecap="round"/>
+      <path d="M182 58L187 71L200 76L187 81L182 94L177 81L164 76L177 71Z" fill="#FF5E3A"/>
+      <circle cx="194" cy="194" r="52" fill="#121212"/>
+      <circle cx="194" cy="194" r="44" fill="#1DB954"/>
+      <path d="M174 187A22 22 0 0 1 214 185" stroke="#121212" stroke-width="8" stroke-linecap="round"/>
+      <path d="M214 201A22 22 0 0 1 174 203" stroke="#121212" stroke-width="8" stroke-linecap="round"/>
+    </svg>
+
+    <h1>AutoSpicetify</h1>
+    <p class="lead">
+      A clean, Spotify-styled installer and launcher that installs official non-Store Spotify + Spicetify + Marketplace,
+      and automatically restores Spicetify every time Spotify updates.
+    </p>
+
+    <a class="cta-btn" id="install-cta" href="https://github.com/Pinou007/AutoSpicetify/releases/latest/download/AutoSpicetify-Installer.exe">
+      <span>Install AutoSpicetify</span>
+    </a>
+
+    <div class="curl-card">
+      <div class="curl-tabs">
+        <button class="curl-tab active" data-os="win">Windows (curl / PowerShell)</button>
+        <button class="curl-tab" data-os="mac">macOS (curl)</button>
+      </div>
+      <div class="code-row">
+        <code id="curl-cmd">curl.exe -fsSL https://autospicetify.pino007.fr/install.ps1 -o "%TEMP%\as.ps1" &amp;&amp; powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\as.ps1"</code>
+        <button class="copy-btn" id="copy-btn">Copy</button>
+      </div>
+    </div>
+
+    <div class="official-links">
+      <a class="sec-link" href="https://spicetify.app" target="_blank" rel="noopener noreferrer">Visit Spicetify Official &rarr;</a>
+      <a class="sec-link" href="https://github.com/spicetify/cli" target="_blank" rel="noopener noreferrer">Spicetify CLI Repository &rarr;</a>
+      <a class="sec-link" href="https://github.com/Pinou007/AutoSpicetify/releases" target="_blank" rel="noopener noreferrer">All Releases &rarr;</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>
+      <strong>Disclaimer:</strong> AutoSpicetify is NOT affiliated with, endorsed by, or linked to Spotify AB or the official Spicetify team.
+      It is an independent fan-made open-source companion created to fix post-update Spicetify breaks and simplify configuration.
+    </p>
+    <p>
+      Open Source (MIT License) &bull; Partly developed with AI via <strong>Gemini 4 Hydrogen</strong> &bull;
+      <a href="https://www.spotify.com/legal/end-user-agreement/" target="_blank" rel="noopener noreferrer">Spotify Terms</a> &bull;
+      <a href="https://github.com/spicetify/cli/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Spicetify LGPL-2.1</a>
+    </p>
+    <p>
+      <strong>GDPR / RGPD Notice:</strong> This website sets zero cookies, uses zero analytics, and collects zero personal data.
+    </p>
+  </footer>
+
+  <script>
+    const cmds = {
+      win: 'curl.exe -fsSL https://autospicetify.pino007.fr/install.ps1 -o "%TEMP%\\as.ps1" && powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\\as.ps1"',
+      mac: 'curl -fsSL https://autospicetify.pino007.fr/install.sh | sh'
+    };
+    const isMac = /Mac|iPhone|iPad/i.test(navigator.userAgent);
+    const cta = document.getElementById("install-cta");
+    const cmdEl = document.getElementById("curl-cmd");
+
+    function setOs(os) {
+      document.querySelectorAll(".curl-tab").forEach((t) => t.classList.toggle("active", t.dataset.os === os));
+      cmdEl.textContent = cmds[os];
+      if (os === "mac") {
+        cta.href = "https://github.com/Pinou007/AutoSpicetify/releases/latest";
+      } else {
+        cta.href = "https://github.com/Pinou007/AutoSpicetify/releases/latest/download/AutoSpicetify-Installer.exe";
+      }
+    }
+
+    if (isMac) setOs("mac");
+    document.querySelectorAll(".curl-tab").forEach((t) => t.addEventListener("click", () => setOs(t.dataset.os)));
+    document.getElementById("copy-btn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(cmdEl.textContent);
+      const b = document.getElementById("copy-btn");
+      b.textContent = "Copied!";
+      setTimeout(() => { b.textContent = "Copy"; }, 1800);
+    });
+  </script>
+</body>
+</html>
