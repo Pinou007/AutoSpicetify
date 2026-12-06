@@ -194,6 +194,11 @@ fn handle_command(req: IpcReq) -> Result<Value, String> {
             spicetify::backup_and_apply()?;
             Ok(json!(true))
         }
+        "uninstall_spicetify" => {
+            let keep = req.payload.get("keep_data").and_then(|v| v.as_bool()).unwrap_or(false);
+            spicetify::uninstall_spicetify(keep)?;
+            Ok(json!(true))
+        }
         "export_backup_zip" => {
             if let Some(dest) = rfd::FileDialog::new()
                 .add_filter("ZIP archive", &["zip"])

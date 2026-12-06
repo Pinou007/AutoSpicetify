@@ -6,8 +6,8 @@
   --bg-control-hover: #333333;
   --border-subtle: rgba(255, 255, 255, 0.1);
   --border-outline: #727272;
-  --brand-green: #1db954;
-  --brand-green-hover: #1ed760;
+  --brand-green: #ff5e3a;
+  --brand-green-hover: #ff7048;
   --brand-spice: #ff5e3a;
   --text-primary: #ffffff;
   --text-secondary: #b3b3b3;
@@ -56,7 +56,7 @@ html, body {
   text-decoration: none;
 }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-primary { background: var(--brand-green); color: #000000; }
+.btn-primary { background: var(--brand-green); color: #ffffff; }
 .btn-primary:hover:not(:disabled) { background: var(--brand-green-hover); }
 .btn-outline { background: transparent; color: var(--text-primary); border-color: var(--border-outline); }
 .btn-outline:hover:not(:disabled) { border-color: var(--text-primary); }
@@ -77,6 +77,8 @@ html, body {
 }
 .input-flat:hover, .select-flat:hover { background: var(--bg-control-hover); }
 .input-flat:focus, .select-flat:focus { border-color: var(--border-outline); outline: none; }
+select option { background: #18181b; color: #ffffff; }
+[data-theme="light"] select option { background: #ffffff; color: #121212; }
 
 /* Custom Language Picker */
 .lang-picker { position: relative; width: 300px; }

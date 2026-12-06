@@ -439,7 +439,35 @@ pub fn restore_vanilla() -> Result<String, String> {
 
 pub fn create_backup_only() -> Result<String, String> {
     stop_spotify()?;
-    run_spicetify(&["backup"])
+    initialize_spicetify_config()?;
+    match run_spicetify(&["backup"]) {
+        Ok(out) => Ok(out),
+        Err(err)
+            if err.contains("backup is available")
+                || err.contains("restore first")
+                || err.contains("cannot be backed up again") =>
+        {
+            run_spicetify(&["restore", "backup"])
+        }
+        Err(err) => Err(err),
+    }
+}
+
+/// Remove Spicetify CLI & restore vanilla Spotify (optionally keeping Themes/Extensions).
+pub fn uninstall_spicetify(keep_user_data: bool) -> Result<(), String> {
+    let _ = restore_vanilla();
+    let bin_dir = spicetify_bin_dir();
+    if bin_dir.exists() {
+        fs::remove_dir_all(&bin_dir).map_err(|e| format!("Failed removing Spicetify CLI: {e}"))?;
+    }
+    if !keep_user_data {
+        let user_dir = spicetify_userdata_dir();
+        if user_dir.exists() {
+            fs::remove_dir_all(&user_dir)
+                .map_err(|e| format!("Failed removing Spicetify data: {e}"))?;
+        }
+    }
+    Ok(())
 }
 
 pub fn apply_only() -> Result<String, String> {

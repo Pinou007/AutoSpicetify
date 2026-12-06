@@ -7,26 +7,39 @@
   <title>Downloads — AutoSpicetify</title>
   <link rel="stylesheet" href="site.css" />
   <style>
-    .dl-shell { max-width: 760px; margin: 28px auto; display: flex; flex-direction: column; gap: 24px; }
-    .platform-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .dl-shell { max-width: 800px; margin: 36px auto; display: flex; flex-direction: column; gap: 28px; }
+    .platform-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .plat-card {
-      background: var(--surface); border: 2px solid var(--border); border-radius: 14px;
-      padding: 26px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      background: var(--surface); border: 2px solid var(--border); border-radius: 16px;
+      padding: 28px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px;
       cursor: pointer; color: var(--text); font-weight: 700; font-size: 16px;
       transition: border-color 0.15s, transform 0.15s;
     }
     .plat-card:hover { transform: translateY(-2px); border-color: var(--muted); }
-    .plat-card.active { border-color: var(--green); }
-    .plat-card svg { width: 38px; height: 38px; fill: currentColor; }
-    .sub-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: none; flex-direction: column; gap: 18px; animation: fadeUp 0.25s ease; }
+    .plat-card.active { border-color: var(--spice); }
+    .plat-card svg { width: 40px; height: 40px; fill: currentColor; }
+    .sub-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px; display: none; flex-direction: column; gap: 24px; animation: fadeUp 0.25s ease;
+    }
     .sub-box.open { display: flex; }
+    .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .sub-label { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
     .pill-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .pill-opt {
-      background: var(--control); color: var(--text); border: 1px solid transparent;
-      border-radius: 999px; padding: 8px 18px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      background: var(--control); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 9px 18px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .pill-opt.active { background: var(--green); color: #000000; }
-    @media (max-width: 640px) { .platform-grid { grid-template-columns: 1fr; } }
+    .pill-opt:hover { border-color: var(--muted); }
+    .pill-opt.active { background: var(--spice); color: #ffffff; border-color: var(--spice); }
+    .dl-summary {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+      padding: 18px 20px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    }
+    @media (max-width: 680px) {
+      .platform-grid, .sub-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -35,11 +48,10 @@
   <main class="container">
     <div class="dl-shell">
       <div>
-        <h1 style="font-size:30px;font-weight:900;" data-t="nav_dl">Downloads</h1>
-        <p style="color:var(--muted);margin-top:6px;">Select your operating system to configure your download.</p>
+        <h1 style="font-size:32px;font-weight:900;" data-t="nav_dl">Downloads</h1>
+        <p style="color:var(--muted);margin-top:8px;">Choose your platform, architecture, and package format to download the latest release directly.</p>
       </div>
 
-      <!-- Step 1: OS Selection -->
       <div class="platform-grid">
         <button type="button" class="plat-card" data-os="win">
           <svg viewBox="0 0 24 24"><path d="M3 5.5L10.5 4.4V11.5H3V5.5ZM11.5 4.2L21 2.8V11.5H11.5V4.2ZM3 12.5H10.5V19.6L3 18.5V12.5ZM11.5 12.5H21V21.2L11.5 19.8V12.5Z"/></svg>
@@ -55,27 +67,30 @@
         </button>
       </div>
 
-      <!-- Step 2: Architecture & Package Type (appears once OS selected) -->
       <div class="sub-box" id="sub-box">
-        <div>
-          <div style="font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:700;">Architecture</div>
-          <div class="pill-row">
-            <button type="button" class="pill-opt" data-arch="x86">x86</button>
-            <button type="button" class="pill-opt active" data-arch="x64">x64</button>
-            <button type="button" class="pill-opt" data-arch="arm64">ARM64</button>
+        <div class="sub-grid">
+          <div>
+            <div class="sub-label">Architecture</div>
+            <div class="pill-row">
+              <button type="button" class="pill-opt" data-arch="x86">x86</button>
+              <button type="button" class="pill-opt active" data-arch="x64">x64</button>
+              <button type="button" class="pill-opt" data-arch="arm64">ARM64</button>
+            </div>
+          </div>
+          <div>
+            <div class="sub-label">Package</div>
+            <div class="pill-row">
+              <button type="button" class="pill-opt active" data-pkg="installer">Installer (Recommended)</button>
+              <button type="button" class="pill-opt" data-pkg="portable">Portable (.zip)</button>
+            </div>
           </div>
         </div>
 
-        <div>
-          <div style="font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:700;">Package Type</div>
-          <div class="pill-row">
-            <button type="button" class="pill-opt active" data-pkg="installer">Installer (Recommended)</button>
-            <button type="button" class="pill-opt" data-pkg="portable">Portable</button>
+        <div class="dl-summary">
+          <div>
+            <div style="font-weight:700;font-size:15px;" id="dl-file-title">AutoSpicetify-Installer.exe</div>
+            <div id="dl-file-label" style="font-size:13px;color:var(--muted);margin-top:2px;"></div>
           </div>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:6px;border-top:1px solid var(--border);">
-          <span id="dl-file-label" style="font-size:13.5px;color:var(--muted);"></span>
           <a id="dl-btn" class="btn btn-primary" href="#" data-t="btn_install">Install AutoSpicetify</a>
         </div>
       </div>
@@ -98,22 +113,27 @@
 
       const base = "https://github.com/Pinou007/AutoSpicetify/releases/latest/download/";
       const btn = document.getElementById("dl-btn");
+      const title = document.getElementById("dl-file-title");
       const lbl = document.getElementById("dl-file-label");
       if (selOs === "win") {
         if (selPkg === "portable") {
+          title.textContent = "AutoSpicetify-Portable-win64.zip";
           btn.href = base + "AutoSpicetify-Portable-win64.zip";
-          lbl.textContent = "AutoSpicetify-Portable-win64.zip (" + selArch + ")";
+          lbl.textContent = "Windows (" + selArch + ") • Portable archive";
         } else {
+          title.textContent = "AutoSpicetify-Installer.exe";
           btn.href = base + "AutoSpicetify-Installer.exe";
-          lbl.textContent = "AutoSpicetify-Installer.exe (" + selArch + ")";
+          lbl.textContent = "Windows (" + selArch + ") • Guided GUI Installer";
         }
       } else if (selOs === "mac") {
         const asset = selArch === "arm64" ? "AutoSpicetify-macos-arm64.tar.gz" : "AutoSpicetify-macos-x86_64.tar.gz";
+        title.textContent = asset;
         btn.href = base + asset;
-        lbl.textContent = asset + " (" + selPkg + ")";
+        lbl.textContent = "macOS (" + selArch + ") • " + selPkg;
       } else {
+        title.textContent = "Build from Source (Cargo)";
         btn.href = "docs.html#tech";
-        lbl.textContent = "Linux (" + selArch + ") — Build from source via Cargo";
+        lbl.textContent = "Linux (" + selArch + ") • See Documentation";
       }
     }
 

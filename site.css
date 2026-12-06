@@ -5,8 +5,8 @@
   --text: #ffffff;
   --muted: #b3b3b3;
   --border: rgba(255, 255, 255, 0.1);
-  --green: #1db954;
-  --green-hover: #1ed760;
+  --green: #ff5e3a;
+  --green-hover: #ff7352;
   --spice: #ff5e3a;
   --nav-bg: rgba(18, 18, 18, 0.88);
 }
@@ -79,19 +79,19 @@ a { color: inherit; }
   transition: transform 0.15s, background 0.15s, border-color 0.15s;
 }
 .btn:active { transform: scale(0.97); }
-.btn-primary { background: var(--green); color: #000000; }
+.btn-primary { background: var(--green); color: #ffffff; }
 .btn-primary:hover { background: var(--green-hover); }
 .btn-outline { background: transparent; color: var(--text); border-color: #727272; }
 .btn-outline:hover { border-color: var(--text); }
 .btn-sm { padding: 9px 20px; font-size: 13.5px; }
 
-.container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 28px 24px; }
+.container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 38px 26px; }
 .hero > *, .args-grid > *, .docs-layout > * { min-width: 0; max-width: 100%; }
 
 /* Larger Hero Banner */
 .hero {
-  display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 48px;
-  padding: 52px 0 68px; animation: fadeUp 0.55s ease both;
+  display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 56px;
+  padding: 64px 0 82px; animation: fadeUp 0.55s ease both;
 }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -99,19 +99,17 @@ a { color: inherit; }
 .hero-left h1 { font-size: clamp(2.4rem, 4.8vw, 3.4rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; }
 .hero-left p { color: var(--muted); font-size: 16.5px; max-width: 500px; }
 
-/* Realistic Angled Spicetify Preview Image */
+/* Clean Angled Spicetify Preview Image (no outer background/border) */
 .hero-right { display: flex; justify-content: center; perspective: 1200px; }
 .sp-preview-wrap {
-  width: 100%; max-width: 540px; border-radius: 14px; overflow: hidden;
-  border: 1px solid rgba(255, 94, 58, 0.35);
+  width: 100%; max-width: 560px; border-radius: 14px; overflow: hidden;
   transform: rotateY(-10deg) rotateX(4deg) rotateZ(-1.5deg); transition: transform 0.35s ease;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 .sp-preview-wrap:hover { transform: rotateY(-3deg) rotateX(1deg) rotateZ(0deg); }
-.sp-preview-img { display: block; width: 100%; height: auto; }
+.sp-preview-img { display: block; width: 100%; height: auto; background: transparent; }
 
 /* 3 Highlighted Feature Cards */
-.args-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 16px 0 42px; }
+.args-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin: 24px 0 54px; }
 .arg-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
   padding: 30px 24px; display: flex; flex-direction: column; gap: 14px;
@@ -162,6 +160,8 @@ a { color: inherit; }
   border-radius: 8px; padding: 6px 10px; font-size: 12.5px; cursor: pointer;
 }
 .footer-ctrl-btn:hover { color: var(--text); border-color: var(--muted); }
+select.footer-ctrl-btn option { background: #18181b; color: #ffffff; }
+[data-theme="light"] select.footer-ctrl-btn option { background: #ffffff; color: #121212; }
 .theme-icon-btn { width: 34px; height: 34px; padding: 0; }
 .theme-icon-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
 
