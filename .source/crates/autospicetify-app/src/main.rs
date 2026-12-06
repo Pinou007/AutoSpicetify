@@ -124,6 +124,9 @@ fn handle_command(req: IpcReq) -> Result<Value, String> {
                 cfg.always_reapply_on_launch = v;
                 cfg.smart_patch_only_on_update = !v;
             }
+            if let Some(v) = req.payload.get("auto_check_updates").and_then(|x| x.as_bool()) {
+                cfg.auto_check_updates = v;
+            }
             if let Some(v) = req.payload.get("repair_shortcuts_on_launch").and_then(|x| x.as_bool()) {
                 cfg.repair_shortcuts_on_launch = v;
             }
@@ -197,6 +200,63 @@ fn handle_command(req: IpcReq) -> Result<Value, String> {
         "uninstall_spicetify" => {
             let keep = req.payload.get("keep_data").and_then(|v| v.as_bool()).unwrap_or(false);
             spicetify::uninstall_spicetify(keep)?;
+            Ok(json!(true))
+        }
+        "open_uninstaller" => {
+            let cfg = config::load_config();
+            let bin_name = if cfg!(windows) { "AutoSpicetify-Uninstaller.exe" } else { "AutoSpicetify-Uninstaller" };
+            let mut target = PathBuf::from(&cfg.install_dir).join(bin_name);
+            if !target.exists() {
+                if let Ok(exe) = std::env::current_exe() {
+                    if let Some(p) = exe.parent() {
+                        let alt = p.join(bin_name);
+                        if alt.exists() { target = alt; }
+                    }
+                }
+            }
+            if !target.exists() {
+                return Err(format!("Uninstaller not found: {}", target.display()));
+            }
+            #[cfg(target_os = "windows")]
+            {
+                use std::os::windows::process::CommandExt;
+                std::process::Command::new("powershell.exe")
+                    .args([
+                        "-NoProfile",
+                        "-NonInteractive",
+                        "-WindowStyle",
+                        "Hidden",
+                        "-Command",
+                        "Start-Process -FilePath $env:ASP_UNINST",
+                    ])
+                    .env("ASP_UNINST", &target)
+                    .creation_flags(autospicetify_core::security::CREATE_NO_WINDOW)
+                    .spawn()
+                    .map_err(|e| format!("Failed launching uninstaller: {e}"))?;
+            }
+            #[cfg(not(target_os = "windows"))]
+            {
+                std::process::Command::new(&target)
+                    .spawn()
+                    .map_err(|e| format!("Failed launching uninstaller: {e}"))?;
+            }
+            Ok(json!(true))
+        }
+        "check_app_update" => {
+            let info = system::check_github_update()?;
+            Ok(json!(info))
+        }
+        "install_app_update" => {
+            let url = req
+                .payload
+                .get("download_url")
+                .and_then(|v| v.as_str())
+                .ok_or("Missing download_url")?;
+            system::download_and_launch_update(url)?;
+            std::thread::spawn(|| {
+                std::thread::sleep(std::time::Duration::from_millis(350));
+                std::process::exit(0);
+            });
             Ok(json!(true))
         }
         "export_backup_zip" => {

@@ -409,3 +409,148 @@ pub fn launch_spicetify_flow_opts(minimized: bool, status_cb: &mut dyn FnMut(&st
     status_cb("Opening Spicetify...");
     launch_spotify_client_with_opts(minimized)
 }
+
+/// Terminate running AutoSpicetify, Spicetify, and Spotify processes so locked binaries can be updated or removed.
+pub fn kill_conflicting_processes() {
+    #[cfg(target_os = "windows")]
+    {
+        let _ = std::process::Command::new("taskkill")
+            .args([
+                "/F",
+                "/T",
+                "/IM",
+                "AutoSpicetify.exe",
+                "/IM",
+                "Spicetify.exe",
+                "/IM",
+                "Spotify.exe",
+                "/IM",
+                "spicetify.exe",
+            ])
+            .creation_flags(crate::security::CREATE_NO_WINDOW)
+            .output();
+    }
+    #[cfg(target_os = "macos")]
+    {
+        for proc_name in ["AutoSpicetify", "Spicetify", "Spotify", "spicetify"] {
+            let _ = std::process::Command::new("pkill")
+                .args(["-9", "-x", proc_name])
+                .output();
+        }
+    }
+    std::thread::sleep(std::time::Duration::from_millis(250));
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AppUpdateInfo {
+    pub current_version: String,
+    pub latest_version: String,
+    pub update_available: bool,
+    pub download_url: String,
+    pub release_url: String,
+}
+
+/// Check GitHub (`Pinou007/AutoSpicetify`) for a newer or different release version.
+pub fn check_github_update() -> Result<AppUpdateInfo, String> {
+    let current = APP_VERSION.trim_start_matches('v').to_string();
+    let default_release_url = "https://github.com/Pinou007/AutoSpicetify/releases/latest".to_string();
+    let default_installer_url =
+        "https://github.com/Pinou007/AutoSpicetify/releases/latest/download/AutoSpicetify-Installer.exe"
+            .to_string();
+
+    // 1. Try GitHub Releases API first
+    if let Ok(raw) = crate::security::secure_get_text(
+        "https://api.github.com/repos/Pinou007/AutoSpicetify/releases/latest",
+    ) {
+        if let Ok(json) = serde_json::from_str::<serde_json::Value>(&raw) {
+            if let Some(tag) = json.get("tag_name").and_then(|v| v.as_str()) {
+                let latest = tag.trim().trim_start_matches('v').to_string();
+                let release_url = json
+                    .get("html_url")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or(&default_release_url)
+                    .to_string();
+                let mut dl_url = default_installer_url.clone();
+                if let Some(assets) = json.get("assets").and_then(|v| v.as_array()) {
+                    for a in assets {
+                        let name = a.get("name").and_then(|v| v.as_str()).unwrap_or("");
+                        if name.eq_ignore_ascii_case("AutoSpicetify-Installer.exe") {
+                            if let Some(u) = a.get("browser_download_url").and_then(|v| v.as_str()) {
+                                dl_url = u.to_string();
+                                break;
+                            }
+                        }
+                    }
+                }
+                return Ok(AppUpdateInfo {
+                    update_available: !latest.is_empty() && latest != current,
+                    current_version: current,
+                    latest_version: latest,
+                    download_url: dl_url,
+                    release_url,
+                });
+            }
+        }
+    }
+
+    // 2. Fallback to raw version.json on main branch
+    let raw = crate::security::secure_get_text(
+        "https://raw.githubusercontent.com/Pinou007/AutoSpicetify/main/version.json",
+    )?;
+    let json: serde_json::Value =
+        serde_json::from_str(&raw).map_err(|e| format!("Invalid version.json: {e}"))?;
+    let latest = json
+        .get("version")
+        .and_then(|v| v.as_str())
+        .unwrap_or(&current)
+        .trim()
+        .trim_start_matches('v')
+        .to_string();
+    let release_url = json
+        .get("release_url")
+        .and_then(|v| v.as_str())
+        .unwrap_or(&default_release_url)
+        .to_string();
+    let dl_url = json
+        .get("installer_url")
+        .and_then(|v| v.as_str())
+        .unwrap_or(&default_installer_url)
+        .to_string();
+
+    Ok(AppUpdateInfo {
+        update_available: !latest.is_empty() && latest != current,
+        current_version: current,
+        latest_version: latest,
+        download_url: dl_url,
+        release_url,
+    })
+}
+
+/// Download the updated installer from GitHub and launch it.
+pub fn download_and_launch_update(download_url: &str) -> Result<(), String> {
+    let dest = std::env::temp_dir().join("AutoSpicetify-Update-Installer.exe");
+    crate::security::secure_download_to_file(download_url, &dest)?;
+
+    #[cfg(target_os = "windows")]
+    {
+        // Use ShellExecute via powershell Start-Process so UAC prompt is cleanly raised.
+        std::process::Command::new("powershell.exe")
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-WindowStyle",
+                "Hidden",
+                "-Command",
+                "Start-Process -FilePath $env:ASP_UPD_EXE",
+            ])
+            .env("ASP_UPD_EXE", &dest)
+            .creation_flags(crate::security::CREATE_NO_WINDOW)
+            .spawn()
+            .map_err(|e| format!("Failed launching update installer: {e}"))?;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("open").arg(&dest).spawn();
+    }
+    Ok(())
+}

@@ -7,7 +7,8 @@
   <style>/*__STYLES__*/
     body { display: flex; flex-direction: column; height: 100vh; padding: 28px 42px 20px; }
     .step { display: none; flex: 1; flex-direction: column; justify-content: space-between; }
-    .step.active { display: flex; }
+    .step.active { display: flex; animation: stepSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes stepSlideIn { from { opacity: 0; transform: translateY(12px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .center-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; margin-top: 22px; }
     h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; }
     .sub { color: var(--text-secondary); font-size: 13.5px; max-width: 500px; }

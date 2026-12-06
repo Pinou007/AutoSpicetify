@@ -3,11 +3,10 @@
 use autospicetify_core::{config, security, spicetify, spotify, system};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::fs;
+use std::fs::{self, File};
+use std::io;
 #[cfg(feature = "embed-payload")]
-use std::fs::File;
-#[cfg(feature = "embed-payload")]
-use std::io::{self, Cursor};
+use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
@@ -65,12 +64,54 @@ fn emit_progress(proxy: &EventLoopProxy<UserEvent>, percent: u8, message: &str, 
     let _ = proxy.send_event(UserEvent::Progress(ev));
 }
 
+fn write_resilient_file(path: &Path, bytes: Option<&[u8]>, mut reader: Option<&mut dyn io::Read>) -> Result<(), String> {
+    let write_to = |target: &Path, bytes_opt: Option<&[u8]>, rdr_opt: &mut Option<&mut dyn io::Read>| -> io::Result<()> {
+        let mut f = File::create(target)?;
+        if let Some(b) = bytes_opt {
+            use std::io::Write;
+            f.write_all(b)?;
+        } else if let Some(r) = rdr_opt.as_deref_mut() {
+            io::copy(r, &mut f)?;
+        }
+        Ok(())
+    };
+
+    if bytes.is_some() {
+        if let Err(first_err) = write_to(path, bytes, &mut None) {
+            if matches!(first_err.raw_os_error(), Some(32) | Some(5)) || first_err.kind() == io::ErrorKind::PermissionDenied {
+                system::kill_conflicting_processes();
+                if write_to(path, bytes, &mut None).is_ok() {
+                    return Ok(());
+                }
+                let old_path = path.with_extension("old");
+                let _ = fs::remove_file(&old_path);
+                let _ = fs::rename(path, &old_path);
+                return write_to(path, bytes, &mut None).map_err(|e| format!("Write payload error ({}): {e}", path.display()));
+            }
+            return Err(format!("Write payload error ({}): {first_err}", path.display()));
+        }
+        return Ok(());
+    }
+
+    // Streaming reader (cannot rewind, so clear lock BEFORE opening file)
+    if path.exists() {
+        if File::options().write(true).open(path).is_err() {
+            system::kill_conflicting_processes();
+            if File::options().write(true).open(path).is_err() {
+                let old_path = path.with_extension("old");
+                let _ = fs::remove_file(&old_path);
+                let _ = fs::rename(path, &old_path);
+            }
+        }
+    }
+    write_to(path, None, &mut reader).map_err(|e| format!("Write payload error ({}): {e}", path.display()))
+}
+
 fn deploy_binaries(install_dir: &Path) -> Result<(), String> {
+    system::kill_conflicting_processes();
     fs::create_dir_all(install_dir).map_err(|e| format!("Failed creating install directory: {e}"))?;
-    fs::write(install_dir.join("spicetify.ico"), SPICETIFY_ICO)
-        .map_err(|e| format!("Failed writing spicetify.ico: {e}"))?;
-    fs::write(install_dir.join("autospicetify.ico"), AUTOSPICETIFY_ICO)
-        .map_err(|e| format!("Failed writing autospicetify.ico: {e}"))?;
+    write_resilient_file(&install_dir.join("spicetify.ico"), Some(SPICETIFY_ICO), None)?;
+    write_resilient_file(&install_dir.join("autospicetify.ico"), Some(AUTOSPICETIFY_ICO), None)?;
 
     #[cfg(feature = "embed-payload")]
     {
@@ -85,8 +126,7 @@ fn deploy_binaries(install_dir: &Path) -> Result<(), String> {
                 if let Some(p) = out_path.parent() {
                     fs::create_dir_all(p).map_err(|e| format!("Mkdir error: {e}"))?;
                 }
-                let mut out = File::create(&out_path).map_err(|e| format!("Write payload error: {e}"))?;
-                io::copy(&mut entry, &mut out).map_err(|e| format!("Extract payload error: {e}"))?;
+                write_resilient_file(&out_path, None, Some(&mut entry))?;
                 #[cfg(unix)]
                 {
                     use std::os::unix::fs::PermissionsExt;
@@ -127,48 +167,61 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
         PathBuf::from(opts.install_dir.trim())
     };
 
-    emit_progress(proxy, 12, "Checking Spotify...", false, None);
-    std::thread::sleep(std::time::Duration::from_millis(1000));
+    emit_progress(proxy, 10, "Preparing installation...", false, None);
+    system::kill_conflicting_processes();
+    std::thread::sleep(std::time::Duration::from_millis(150));
     let sp_status = spotify::detect_spotify_status();
     if sp_status.store_installed {
         emit_progress(proxy, 20, "Removing Microsoft Store Spotify...", false, None);
-        spotify::uninstall_existing_spotify(&mut |msg| {
+        if let Err(e) = spotify::uninstall_existing_spotify(&mut |msg| {
             config::append_install_log(msg);
-        })?;
-        std::thread::sleep(std::time::Duration::from_millis(1500));
+        }) {
+            config::append_install_log(&format!("Store removal warning (ignored): {e}"));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
         emit_progress(proxy, 35, "Installing Spotify Desktop...", false, None);
-        spotify::install_official_desktop_spotify(&mut |msg| {
+        if let Err(e) = spotify::install_official_desktop_spotify(&mut |msg| {
             config::append_install_log(msg);
-        })?;
+        }) {
+            config::append_install_log(&format!("Spotify install warning: {e}"));
+        }
     } else if !sp_status.desktop_installed {
         emit_progress(proxy, 30, "Installing Spotify Desktop...", false, None);
-        spotify::install_official_desktop_spotify(&mut |msg| {
+        if let Err(e) = spotify::install_official_desktop_spotify(&mut |msg| {
             config::append_install_log(msg);
-        })?;
+        }) {
+            config::append_install_log(&format!("Spotify install warning: {e}"));
+        }
     } else {
         config::append_install_log("Existing Desktop Spotify detected; skipping reinstall.");
     }
 
-    std::thread::sleep(std::time::Duration::from_millis(1200));
+    std::thread::sleep(std::time::Duration::from_millis(150));
     emit_progress(proxy, 55, "Installing Spicetify...", false, None);
-    spicetify::install_or_upgrade_spicetify_cli(&mut |msg| {
+    if let Err(e) = spicetify::install_or_upgrade_spicetify_cli(&mut |msg| {
         config::append_install_log(msg);
-    })?;
-    spicetify::initialize_spicetify_config()?;
+    }) {
+        config::append_install_log(&format!("Spicetify CLI warning: {e}"));
+    }
+    let _ = spicetify::initialize_spicetify_config();
 
     if opts.install_marketplace {
-        std::thread::sleep(std::time::Duration::from_millis(1200));
+        std::thread::sleep(std::time::Duration::from_millis(150));
         emit_progress(proxy, 70, "Installing Marketplace...", false, None);
-        spicetify::install_marketplace(&mut |msg| {
+        if let Err(e) = spicetify::install_marketplace(&mut |msg| {
             config::append_install_log(msg);
-        })?;
+        }) {
+            config::append_install_log(&format!("Marketplace warning (ignored): {e}"));
+        }
     }
 
-    std::thread::sleep(std::time::Duration::from_millis(1200));
+    std::thread::sleep(std::time::Duration::from_millis(150));
     emit_progress(proxy, 82, "Applying Spicetify...", false, None);
-    spicetify::backup_and_apply()?;
+    if let Err(e) = spicetify::backup_and_apply() {
+        config::append_install_log(&format!("Spicetify apply warning (ignored): {e}"));
+    }
 
-    std::thread::sleep(std::time::Duration::from_millis(1000));
+    std::thread::sleep(std::time::Duration::from_millis(150));
     emit_progress(proxy, 92, "Finishing setup...", false, None);
     deploy_binaries(&install_dir)?;
 
@@ -195,11 +248,12 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
         gdpr_consent_timestamp_utc: Some(config::utc_timestamp_now()),
         local_diagnostics_enabled: true,
         last_patched_spotify_version: latest_sp.version,
+        auto_check_updates: true,
     };
-    config::save_config(&cfg)?;
+    let _ = config::save_config(&cfg);
 
-    system::set_startup_mode(&install_dir, &startup_mode)?;
-    system::install_shortcuts_and_programs(&install_dir)?;
+    let _ = system::set_startup_mode(&install_dir, &startup_mode);
+    let _ = system::install_shortcuts_and_programs(&install_dir);
 
     // Auto-launch Spicetify at end of installation + open Thank You page
     let spice_bin = install_dir.join(if cfg!(windows) { "Spicetify.exe" } else { "Spicetify" });

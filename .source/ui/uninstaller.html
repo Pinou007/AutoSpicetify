@@ -7,7 +7,8 @@
   <style>/*__STYLES__*/
     body { display: flex; flex-direction: column; height: 100vh; padding: 28px 34px; }
     .step { display: none; flex: 1; flex-direction: column; justify-content: space-between; }
-    .step.active { display: flex; }
+    .step.active { display: flex; animation: stepSlideIn 0.26s ease both; }
+    @keyframes stepSlideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     h1 { font-size: 21px; font-weight: 800; }
     .sub-opt { padding-left: 16px; border-left: 2px solid var(--border-subtle); }
   </style>
@@ -33,7 +34,11 @@
     <div style="display:flex;flex-direction:column;gap:16px;">
       <h1>Removal Options</h1>
       <div class="pref-row">
-        <span class="pref-label" data-i18n="uninstall_spicetify_opt">Also uninstall Spicetify</span>
+        <span class="pref-label">Uninstall AutoSpicetify</span>
+        <label class="switch"><input type="checkbox" id="opt-autospicetify" checked /><span class="slider"></span></label>
+      </div>
+      <div class="pref-row">
+        <span class="pref-label" data-i18n="uninstall_spicetify_opt">Uninstall Spicetify</span>
         <label class="switch"><input type="checkbox" id="opt-spice" checked /><span class="slider"></span></label>
       </div>
       <div class="pref-row sub-opt" id="row-keep-data">
@@ -41,7 +46,7 @@
         <label class="switch"><input type="checkbox" id="opt-keep-data" /><span class="slider"></span></label>
       </div>
       <div class="pref-row">
-        <span class="pref-label" data-i18n="uninstall_spotify_opt">Also uninstall Spotify</span>
+        <span class="pref-label" data-i18n="uninstall_spotify_opt">Uninstall Spotify</span>
         <label class="switch"><input type="checkbox" id="opt-spotify" /><span class="slider"></span></label>
       </div>
     </div>
@@ -100,9 +105,19 @@
       const info = await callNative("init_info").catch(() => ({ language: "en" }));
       window.aspApplyI18n(info.language || "en");
 
+      const optAuto = document.getElementById("opt-autospicetify");
       const optSpice = document.getElementById("opt-spice");
+      const optSpot = document.getElementById("opt-spotify");
       const rowKeep = document.getElementById("row-keep-data");
-      optSpice.onchange = () => { rowKeep.style.display = optSpice.checked ? "flex" : "none"; };
+      const btnGo = document.getElementById("btn-go");
+      function syncOpts() {
+        rowKeep.style.display = optSpice.checked ? "flex" : "none";
+        btnGo.disabled = !(optAuto.checked || optSpice.checked || optSpot.checked);
+      }
+      optAuto.onchange = syncOpts;
+      optSpice.onchange = syncOpts;
+      optSpot.onchange = syncOpts;
+      syncOpts();
 
       document.getElementById("btn-cancel").onclick = () => callNative("win_close");
       document.getElementById("btn-finish").onclick = () => callNative("win_close");
@@ -119,12 +134,13 @@
       };
 
       document.getElementById("btn-go").onclick = async () => {
-        document.getElementById("u-prog-title").textContent = "Uninstalling AutoSpicetify...";
+        document.getElementById("u-prog-title").textContent = "Uninstalling...";
         showStep(3);
         await callNative("run_uninstall", {
+          uninstall_autospicetify: optAuto.checked,
           uninstall_spicetify: optSpice.checked,
           keep_spicetify_data: document.getElementById("opt-keep-data").checked,
-          uninstall_spotify: document.getElementById("opt-spotify").checked
+          uninstall_spotify: optSpot.checked
         });
         showStep(4);
       };

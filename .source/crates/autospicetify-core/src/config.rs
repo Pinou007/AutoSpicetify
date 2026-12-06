@@ -43,6 +43,7 @@ pub struct AutoSpicetifyConfig {
     pub gdpr_consent_timestamp_utc: Option<String>,
     pub local_diagnostics_enabled: bool,
     pub last_patched_spotify_version: Option<String>,
+    pub auto_check_updates: bool,
 }
 
 impl Default for AutoSpicetifyConfig {
@@ -63,6 +64,7 @@ impl Default for AutoSpicetifyConfig {
             gdpr_consent_timestamp_utc: None,
             local_diagnostics_enabled: true,
             last_patched_spotify_version: None,
+            auto_check_updates: true,
         }
     }
 }

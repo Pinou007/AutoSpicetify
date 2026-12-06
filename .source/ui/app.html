@@ -78,6 +78,15 @@
       <!-- 1. Dashboard -->
       <section class="tab-pane active" id="tab-home">
         <h1 data-i18n="nav_dashboard">Dashboard</h1>
+        <div class="info-card" id="update-banner" style="display:none;border-color:var(--brand-spice);">
+          <div class="pref-row">
+            <div>
+              <strong id="update-banner-title">Update Available</strong>
+              <div class="pref-sub" id="update-banner-sub">A new version is available on GitHub.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-apply-update">Update Now</button>
+          </div>
+        </div>
         <div class="stat-grid">
           <div class="stat-card">
             <div class="stat-k" data-i18n="status_spotify">Spotify</div>
@@ -86,14 +95,6 @@
           <div class="stat-card">
             <div class="stat-k" data-i18n="status_spicetify">Spicetify CLI</div>
             <div class="stat-v"><span class="dot" id="dot-spice"></span><span id="txt-spice">...</span></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-k" data-i18n="status_marketplace">Marketplace</div>
-            <div class="stat-v"><span class="dot" id="dot-market"></span><span id="txt-market">...</span></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-k" data-i18n="status_backup">Backup</div>
-            <div class="stat-v"><span class="dot" id="dot-backup"></span><span id="txt-backup">...</span></div>
           </div>
         </div>
 
@@ -106,6 +107,7 @@
           <button class="btn btn-primary" id="btn-home-fix" data-i18n="fix_now"></button>
           <button class="btn btn-outline" id="btn-home-restore" data-i18n="restore_vanilla"></button>
           <button class="btn btn-danger" id="btn-home-unspice" data-i18n="uninstall_spicetify_opt">Uninstall Spicetify</button>
+          <button class="btn btn-outline" id="btn-open-uninstaller">Uninstall AutoSpicetify...</button>
         </div>
       </section>
 
@@ -138,12 +140,18 @@
             </div>
             <label class="switch"><input type="checkbox" id="cfg-replace-lnk" /><span class="slider"></span></label>
           </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-heading">Automatic GitHub Updates</div>
+              <div class="pref-sub">Check GitHub for new AutoSpicetify versions on launch.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="cfg-auto-update" /><span class="slider"></span></label>
+          </div>
         </div>
         <div class="btn-row">
           <button class="btn btn-outline" id="btn-m-shortcuts" data-i18n="repair_shortcuts"></button>
           <button class="btn btn-outline" id="btn-m-spotify" data-i18n="reinstall_spotify"></button>
           <button class="btn btn-outline" id="btn-m-upgrade" data-i18n="upgrade_cli"></button>
-          <button class="btn btn-outline" id="btn-market" data-i18n="reinstall_marketplace"></button>
         </div>
       </section>
 
@@ -208,6 +216,10 @@
           <div class="pref-row"><span class="pref-label">Developer</span><strong>Pinou007</strong></div>
           <div class="pref-row"><span class="pref-label">Spicetify Data</span><span class="pref-sub" id="info-spice-dir">-</span></div>
           <div class="pref-row"><span class="pref-label">Website</span><span class="ext-link" data-url="https://autospicetify.pino007.fr" style="cursor:pointer;text-decoration:underline;">autospicetify.pino007.fr</span></div>
+          <div class="pref-row">
+            <span class="pref-label" id="update-status">Up to date</span>
+            <button class="btn btn-outline btn-sm" id="btn-check-update">Check for Updates</button>
+          </div>
         </div>
         <div class="info-card">
           <div class="pref-heading" data-i18n="disclaimer_title">Disclaimer</div>
@@ -282,10 +294,6 @@
 
       document.getElementById("dot-spice").className = "dot" + (s.spicetify.cli_installed ? "" : " err");
       document.getElementById("txt-spice").textContent = s.spicetify.cli_version || dict.missing;
-      document.getElementById("dot-market").className = "dot" + (s.spicetify.marketplace_installed ? "" : " warn");
-      document.getElementById("txt-market").textContent = s.spicetify.marketplace_installed ? dict.installed : dict.missing;
-      document.getElementById("dot-backup").className = "dot" + (s.spicetify.backup_exists ? "" : " warn");
-      document.getElementById("txt-backup").textContent = s.spicetify.backup_exists ? dict.installed : dict.missing;
 
       document.getElementById("dash-startup").textContent = s.config.startup_mode || "minimized";
       document.getElementById("dash-dir").textContent = s.config.install_dir || "-";
@@ -294,6 +302,7 @@
       document.getElementById("cfg-startup-mode").value = s.config.startup_mode || "minimized";
       document.getElementById("cfg-reapply").checked = !!s.config.always_reapply_on_launch;
       document.getElementById("cfg-replace-lnk").checked = !!s.config.replace_spotify_shortcut;
+      document.getElementById("cfg-auto-update").checked = s.config.auto_check_updates !== false;
 
       const prefs = s.spotify_prefs || {};
       document.getElementById("sp-pref-lang").value = prefs["language"] || "";
@@ -336,6 +345,9 @@
       document.getElementById("cfg-replace-lnk").onchange = () => runAction(() =>
         callNative("save_automation", { replace_spotify_shortcut: document.getElementById("cfg-replace-lnk").checked })
       );
+      document.getElementById("cfg-auto-update").onchange = () => runAction(() =>
+        callNative("save_automation", { auto_check_updates: document.getElementById("cfg-auto-update").checked })
+      );
 
       document.getElementById("sp-pref-lang").onchange = (e) => runAction(() =>
         callNative("set_spotify_pref", { key: "language", value: e.target.value, is_string: true }), "Spotify preference saved"
@@ -346,10 +358,35 @@
         );
       });
 
+      let latestDownloadUrl = null;
+      async function checkUpdate(silent = false) {
+        try {
+          const u = await callNative("check_app_update");
+          if (u && u.update_available) {
+            latestDownloadUrl = u.download_url;
+            document.getElementById("update-banner").style.display = "block";
+            document.getElementById("update-banner-title").textContent = "Update v" + u.latest_version + " available";
+            document.getElementById("update-banner-sub").textContent = "Current: v" + u.current_version + " -> GitHub: v" + u.latest_version;
+            document.getElementById("update-status").textContent = "Update available: v" + u.latest_version;
+            if (!silent) showToast("Update v" + u.latest_version + " available!");
+          } else {
+            document.getElementById("update-banner").style.display = "none";
+            document.getElementById("update-status").textContent = "Up to date (v" + (u ? u.current_version : "1.0.0") + ")";
+            if (!silent) showToast("You are up to date.");
+          }
+        } catch (e) {
+          if (!silent) showToast("Update check failed: " + e.message, true);
+        }
+      }
+
       document.getElementById("btn-home-fix").onclick = () => runAction(() => callNative("backup_apply"), "Applied");
       document.getElementById("btn-home-restore").onclick = () => runAction(() => callNative("restore_vanilla"), "Restored");
       document.getElementById("btn-home-unspice").onclick = () => runAction(() => callNative("uninstall_spicetify", { keep_data: true }), "Spicetify removed");
-      document.getElementById("btn-market").onclick = () => runAction(() => callNative("install_marketplace"), "Marketplace installed");
+      document.getElementById("btn-open-uninstaller").onclick = () => callNative("open_uninstaller").catch((e) => showToast(e.message, true));
+      document.getElementById("btn-check-update").onclick = () => checkUpdate(false);
+      document.getElementById("btn-apply-update").onclick = () => {
+        if (latestDownloadUrl) runAction(() => callNative("install_app_update", { download_url: latestDownloadUrl }), "Downloading update...");
+      };
       document.getElementById("btn-m-shortcuts").onclick = () => runAction(() => callNative("repair_shortcuts"), "Repaired");
       document.getElementById("btn-m-spotify").onclick = () => runAction(() => callNative("reinstall_spotify"), "Reinstalled");
       document.getElementById("btn-m-upgrade").onclick = () => runAction(() => callNative("upgrade_cli"), "Updated");
@@ -358,6 +395,7 @@
       document.querySelectorAll(".ext-link").forEach((el) => el.onclick = () => callNative("open_url", { url: el.dataset.url }));
 
       await refresh();
+      if (document.getElementById("cfg-auto-update").checked) checkUpdate(true);
     }
     init();
   </script>
