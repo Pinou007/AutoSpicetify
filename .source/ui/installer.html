@@ -42,10 +42,12 @@
           </linearGradient>
         </defs>
         <circle cx="128" cy="128" r="120" fill="#18181B"/>
-        <path d="M40 106A92 92 0 0 1 204 66" stroke="#FF9A2E" stroke-width="14" stroke-linecap="round"/>
-        <polygon points="216,86 214,46 180,70" fill="#FF8A2B"/>
-        <path d="M216 150A92 92 0 0 1 52 190" stroke="#FF5E3A" stroke-width="14" stroke-linecap="round"/>
-        <polygon points="40,170 42,210 76,186" fill="#FF5E3A"/>
+        <g class="spin-arrows">
+          <path d="M40 106A92 92 0 0 1 204 66" stroke="#FF9A2E" stroke-width="14" stroke-linecap="round"/>
+          <polygon points="216,86 214,46 180,70" fill="#FF8A2B"/>
+          <path d="M216 150A92 92 0 0 1 52 190" stroke="#FF5E3A" stroke-width="14" stroke-linecap="round"/>
+          <polygon points="40,170 42,210 76,186" fill="#FF5E3A"/>
+        </g>
         <circle cx="128" cy="128" r="74" fill="url(#spD1)"/>
         <path d="M89 113C112 104 142 106 164 119" stroke="#141416" stroke-width="12.5" stroke-linecap="round"/>
         <path d="M94 133C114 126 138 128 156 138" stroke="#141416" stroke-width="10.5" stroke-linecap="round"/>
@@ -73,24 +75,30 @@
     </div>
   </section>
 
-  <!-- Step 2: 3-Tab Terms & Disclaimer -->
+  <!-- Step 2: 4-Tab Terms & 4 Checkboxes -->
   <section class="step" id="step-2">
-    <div style="display:flex;flex-direction:column;gap:14px;">
+    <div style="display:flex;flex-direction:column;gap:12px;">
       <h1 data-i18n="legal_title">Terms &amp; Disclaimer</h1>
 
       <div class="tabs-nav">
         <button class="tab-btn active" data-tab="t1" data-i18n="tab_disclaimer">Disclaimer</button>
-        <button class="tab-btn" data-tab="t2" data-i18n="tab_spicetify_terms">Spicetify Terms</button>
-        <button class="tab-btn" data-tab="t3" data-i18n="tab_spotify_terms">Spotify Terms</button>
+        <button class="tab-btn" data-tab="t2" data-i18n="tab_auto_terms">AutoSpicetify Terms</button>
+        <button class="tab-btn" data-tab="t3" data-i18n="tab_spicetify_terms">Spicetify Terms</button>
+        <button class="tab-btn" data-tab="t4" data-i18n="tab_spotify_terms">Spotify Terms</button>
       </div>
 
-      <div class="tab-panel active scroll-area" id="t1">
+      <div class="tab-panel active scroll-area" id="t1" style="min-height:145px;">
         <p style="color:var(--text-primary);font-weight:700;margin-bottom:8px;" data-i18n="disclaimer_title"></p>
         <p style="margin-bottom:8px;" data-i18n="disclaimer_body"></p>
         <p data-i18n="welcome_legal_note"></p>
       </div>
 
-      <div class="tab-panel scroll-area" id="t2">
+      <div class="tab-panel scroll-area" id="t2" style="min-height:145px;">
+        <p style="color:var(--text-primary);font-weight:700;margin-bottom:8px;" data-i18n="tab_auto_terms"></p>
+        <p data-i18n="autospicetify_tos_body"></p>
+      </div>
+
+      <div class="tab-panel scroll-area" id="t3" style="min-height:145px;">
         <p style="color:var(--text-primary);font-weight:700;margin-bottom:8px;" data-i18n="spicetify_tos_title"></p>
         <p style="margin-bottom:10px;" data-i18n="spicetify_tos_body"></p>
         <p style="display:flex;gap:16px;">
@@ -99,16 +107,18 @@
         </p>
       </div>
 
-      <div class="tab-panel scroll-area" id="t3">
+      <div class="tab-panel scroll-area" id="t4" style="min-height:145px;">
         <p style="color:var(--text-primary);font-weight:700;margin-bottom:8px;" data-i18n="spotify_tos_title"></p>
         <p style="margin-bottom:10px;" data-i18n="spotify_tos_body"></p>
         <p><a data-url="https://www.spotify.com/legal/end-user-agreement/">spotify.com/legal/end-user-agreement</a></p>
       </div>
 
-      <label class="check-line">
-        <input type="checkbox" id="chk-terms" />
-        <span data-i18n="accept_terms"></span>
-      </label>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <label class="check-line"><input type="checkbox" class="term-chk" id="chk-1" /><span data-i18n="accept_spotify"></span></label>
+        <label class="check-line"><input type="checkbox" class="term-chk" id="chk-2" /><span data-i18n="accept_spicetify"></span></label>
+        <label class="check-line"><input type="checkbox" class="term-chk" id="chk-3" /><span data-i18n="accept_autospicetify"></span></label>
+        <label class="check-line"><input type="checkbox" class="term-chk" id="chk-4" /><span data-i18n="accept_disclaimer"></span></label>
+      </div>
     </div>
 
     <div class="footer-nav">
@@ -137,8 +147,8 @@
             <div class="pref-sub" data-i18n="opt_startup_desc"></div>
           </div>
           <select id="opt-startup-mode" class="select-flat">
+            <option value="minimized" selected>Minimized</option>
             <option value="normal">Normal</option>
-            <option value="minimized">Minimized</option>
             <option value="off">Off</option>
           </select>
         </div>
@@ -163,8 +173,10 @@
   <section class="step" id="step-4" style="justify-content:center;align-items:center;text-align:center;gap:18px;">
     <svg width="72" height="72" viewBox="0 0 256 256" fill="none">
       <circle cx="128" cy="128" r="120" fill="#18181B"/>
-      <path d="M40 106A92 92 0 0 1 204 66" stroke="#FF9A2E" stroke-width="14" stroke-linecap="round"/>
-      <path d="M216 150A92 92 0 0 1 52 190" stroke="#FF5E3A" stroke-width="14" stroke-linecap="round"/>
+      <g class="spin-arrows">
+        <path d="M40 106A92 92 0 0 1 204 66" stroke="#FF9A2E" stroke-width="14" stroke-linecap="round"/>
+        <path d="M216 150A92 92 0 0 1 52 190" stroke="#FF5E3A" stroke-width="14" stroke-linecap="round"/>
+      </g>
       <circle cx="128" cy="128" r="74" fill="#FF5E3A"/>
       <path d="M89 113C112 104 142 106 164 119" stroke="#141416" stroke-width="12.5" stroke-linecap="round"/>
       <path d="M94 133C114 126 138 128 156 138" stroke="#141416" stroke-width="10.5" stroke-linecap="round"/>
@@ -288,9 +300,11 @@
         });
       });
 
-      document.getElementById("chk-terms").addEventListener("change", (e) => {
-        document.getElementById("btn-to-3").disabled = !e.target.checked;
-      });
+      const termChks = Array.from(document.querySelectorAll(".term-chk"));
+      const updateTermBtn = () => {
+        document.getElementById("btn-to-3").disabled = !termChks.every((c) => c.checked);
+      };
+      termChks.forEach((c) => c.addEventListener("change", updateTermBtn));
 
       document.getElementById("btn-to-2").addEventListener("click", () => showStep(2));
       document.getElementById("btn-back-1").addEventListener("click", () => showStep(1));
@@ -314,7 +328,7 @@
             install_dir: document.getElementById("install-dir").value.trim(),
             startup_mode: document.getElementById("opt-startup-mode").value,
             install_marketplace: document.getElementById("opt-marketplace").checked,
-            accepted_terms: document.getElementById("chk-terms").checked
+            accepted_terms: Array.from(document.querySelectorAll(".term-chk")).every((c) => c.checked)
           });
         } catch (e) {
           showToast(e.message, true);

@@ -3,34 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="assets/autospicetify.svg" />
   <title>Goodbye — AutoSpicetify</title>
   <link rel="stylesheet" href="site.css" />
   <style>
-    .fb-card { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; text-align: left; display: flex; flex-direction: column; gap: 12px; }
-    .fb-card textarea, .fb-card select { width: 100%; background: var(--control); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 13.5px; }
+    .fb-card {
+      width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px; text-align: left; display: flex; flex-direction: column; gap: 12px;
+    }
+    .fb-card textarea, .fb-card select {
+      width: 100%; background: var(--control); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px; font-family: inherit; font-size: 13.5px;
+    }
+    .reinstall-box {
+      width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="index.html">
-      <img src="assets/autospicetify.svg" width="28" height="28" alt="AutoSpicetify" />
-      <span>AutoSpicetify</span>
-    </a>
-    <nav class="nav-links">
-      <a href="index.html" data-t="nav_home">Home</a>
-      <a href="docs.html" data-t="nav_docs">Documentation</a>
-    </nav>
-  </header>
+  <div id="asp-header"></div>
 
-  <main class="container" style="display:flex;flex-direction:column;align-items:center;gap:18px;padding:36px 24px;text-align:center;">
-    <div class="arg-icon" style="width:60px;height:60px;border-radius:50%;">
-      <svg viewBox="0 0 24 24" style="width:30px;height:30px;"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-    </div>
-    <h1 style="font-size:28px;font-weight:900;" data-t="bye_title">Sorry to see you go!</h1>
+  <main class="container" style="display:flex;flex-direction:column;align-items:center;gap:20px;padding:42px 24px;text-align:center;">
+    <h1 style="font-size:30px;font-weight:900;" data-t="bye_title">Sorry to see you go!</h1>
     <p style="color:var(--muted);max-width:480px;" data-t="bye_sub"></p>
 
     <form class="fb-card" id="bye-form">
-      <label for="reason" style="font-weight:700;font-size:13.5px;" data-t="bye_q">Why are you leaving?</label>
+      <label for="reason" style="font-weight:700;font-size:14px;" data-t="bye_q">Why are you leaving?</label>
       <select id="reason">
         <option value="bug" data-t="bye_r1">Encountered a bug or error</option>
         <option value="no-longer-need" data-t="bye_r2">No longer using Spotify / Spicetify</option>
@@ -38,26 +37,18 @@
         <option value="other" data-t="bye_r4">Other</option>
       </select>
       <textarea id="details" rows="3" placeholder="..."></textarea>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;justify-content:flex-end;">
         <button type="submit" class="btn btn-outline btn-sm" data-t="bye_send">Send Feedback</button>
-        <a class="btn btn-primary btn-sm" href="index.html#downloads" data-t="bye_reinstall">Reinstall AutoSpicetify</a>
       </div>
     </form>
+
+    <div class="reinstall-box">
+      <span style="font-size:14px;font-weight:600;">Changed your mind?</span>
+      <a class="btn btn-primary btn-sm" href="download.html" data-t="bye_reinstall">Reinstall AutoSpicetify</a>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-brand">
-      <img src="assets/autospicetify.svg" width="22" height="22" alt="" />
-      <span><strong>AutoSpicetify</strong> &bull; Pinou007</span>
-    </div>
-    <div class="footer-links">
-      <a href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </div>
-    <div class="footer-controls">
-      <button type="button" class="icon-btn theme-icon-btn" id="theme-toggle" aria-label="Theme"></button>
-      <select id="footer-lang" class="icon-btn" aria-label="Language"></select>
-    </div>
-  </footer>
+  <div id="asp-footer"></div>
   <script src="site.js"></script>
   <script>
     document.getElementById("bye-form").addEventListener("submit", (e) => {

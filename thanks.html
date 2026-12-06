@@ -3,47 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="assets/autospicetify.svg" />
   <title>Thank You — AutoSpicetify</title>
   <link rel="stylesheet" href="site.css" />
+  <style>
+    .thanks-anim { animation: fadeUp 0.6s ease both; }
+  </style>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="index.html">
-      <img src="assets/autospicetify.svg" width="28" height="28" alt="AutoSpicetify" />
-      <span>AutoSpicetify</span>
-    </a>
-    <nav class="nav-links">
-      <a href="index.html" data-t="nav_home">Home</a>
-      <a href="docs.html" data-t="nav_docs">Documentation</a>
-    </nav>
-  </header>
+  <div id="asp-header"></div>
 
-  <main class="container" style="text-align:center;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:18px;padding:48px 24px;">
-    <img src="assets/autospicetify.svg" width="76" height="76" alt="AutoSpicetify" />
-    <h1 style="font-size:30px;font-weight:900;" data-t="thanks_title">Thanks for installing AutoSpicetify!</h1>
-    <p style="color:var(--muted);" data-t="thanks_sub"></p>
-
+  <main class="container thanks-anim" style="text-align:center;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:20px;padding:64px 24px;">
+    <svg width="82" height="82" viewBox="0 0 256 256" fill="none" aria-label="AutoSpicetify">
+      <circle cx="128" cy="128" r="120" fill="#18181B"/>
+      <g class="spin-arrows">
+        <path d="M40 106A92 92 0 0 1 204 66" stroke="#FF9A2E" stroke-width="14" stroke-linecap="round"/>
+        <polygon points="216,86 214,46 180,70" fill="#FF8A2B"/>
+        <path d="M216 150A92 92 0 0 1 52 190" stroke="#FF5E3A" stroke-width="14" stroke-linecap="round"/>
+        <polygon points="40,170 42,210 76,186" fill="#FF5E3A"/>
+      </g>
+      <circle cx="128" cy="128" r="74" fill="#FF5E3A"/>
+      <path d="M89 113C112 104 142 106 164 119" stroke="#141416" stroke-width="12.5" stroke-linecap="round"/>
+      <path d="M94 133C114 126 138 128 156 138" stroke="#141416" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M100 151C116 146 134 147 148 156" stroke="#141416" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+    <h1 style="font-size:32px;font-weight:900;" data-t="thanks_title">Thanks for installing AutoSpicetify!</h1>
+    <p style="color:var(--muted);font-size:15.5px;" data-t="thanks_sub"></p>
     <a class="btn btn-primary" href="docs.html" data-t="thanks_doc">Read Documentation</a>
-
-    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
-      <a class="btn btn-outline btn-sm" href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">AutoSpicetify GitHub</a>
-      <a class="btn btn-outline btn-sm" href="https://github.com/spicetify/cli" target="_blank" rel="noopener noreferrer">Official Spicetify GitHub</a>
-    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-brand">
-      <img src="assets/autospicetify.svg" width="22" height="22" alt="" />
-      <span><strong>AutoSpicetify</strong> &bull; Pinou007</span>
-    </div>
-    <div class="footer-links">
-      <a href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </div>
-    <div class="footer-controls">
-      <button type="button" class="icon-btn theme-icon-btn" id="theme-toggle" aria-label="Theme"></button>
-      <select id="footer-lang" class="icon-btn" aria-label="Language"></select>
-    </div>
-  </footer>
+  <div id="asp-footer"></div>
   <script src="site.js"></script>
 </body>
 </html>

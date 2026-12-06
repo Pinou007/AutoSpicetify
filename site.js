@@ -17,14 +17,20 @@
   const T = {
     en: {
       nav_home: "Home", nav_docs: "Documentation", nav_dl: "Downloads",
-      hero_sub: "AutoSpicetify is NOT Spicetify — it is an independent open-source tool that installs Spicetify and automatically restores it after every Spotify update.",
+      hero_sub: "AutoSpicetify is NOT Spicetify — it is an independent open-source companion that installs Spicetify and automatically restores it after every Spotify update.",
       btn_install: "Install AutoSpicetify",
-      dl_title: "Download AutoSpicetify",
-      arg1_t: "Auto-Restore on Update", arg1_d: "Every time you launch Spicetify, AutoSpicetify automatically re-applies your patches so Spotify updates never break your setup.",
-      arg2_t: "Clean Zero-Terminal Setup", arg2_d: "Automatically replaces Store Spotify with Desktop Spotify and installs Spicetify + Marketplace in a few clicks.",
-      arg3_t: "Simple Settings App", arg3_d: "Manage startup, themes, extensions, and backups visually without typing terminal commands.",
-      not_linked: "AutoSpicetify is an independent extension for Spicetify. It is NOT affiliated with Spotify AB or official Spicetify.",
-      terms_btn: "Terms of Use",
+      arg1_t: "Automatic Restoration", arg1_d: "Every time you launch Spicetify, AutoSpicetify re-applies your patches so Spotify updates never break your setup.",
+      arg2_t: "Simple Installation", arg2_d: "Replaces Store Spotify with Desktop Spotify and installs Spicetify + Marketplace in a few clicks.",
+      arg3_t: "Settings Interface", arg3_d: "Manage startup mode, themes, extensions, and backups visually without using a terminal.",
+      cta_title: "Start with AutoSpicetify",
+      cta_sub: "Never complain again about Spicetify uninstalling itself after a Spotify update.",
+      footer_disclaimer: "AutoSpicetify is an independent extension — no link with Spotify AB or official Spicetify.",
+      footer_terms: "Terms of Use",
+      footer_official: "Official Spicetify",
+      ext_title: "Leaving AutoSpicetify",
+      ext_body: "You are about to open an external website (spicetify.app), which is not affiliated with AutoSpicetify.",
+      ext_go: "Continue to spicetify.app",
+      ext_cancel: "Cancel",
       thanks_title: "Thanks for installing AutoSpicetify!",
       thanks_sub: "You can now launch Spicetify from your Desktop or Start Menu. Every time Spotify updates, AutoSpicetify keeps your themes and extensions working.",
       thanks_doc: "Read Documentation",
@@ -40,14 +46,20 @@
     },
     fr: {
       nav_home: "Accueil", nav_docs: "Documentation", nav_dl: "Téléchargements",
-      hero_sub: "AutoSpicetify n'est PAS Spicetify : c'est un utilitaire open source indépendant pour installer, mettre à jour automatiquement et gérer Spicetify.",
+      hero_sub: "AutoSpicetify n'est PAS Spicetify : c'est un utilitaire open source indépendant pour installer, restaurer automatiquement et gérer Spicetify.",
       btn_install: "Installer AutoSpicetify",
-      dl_title: "Télécharger AutoSpicetify",
       arg1_t: "Restauration automatique", arg1_d: "À chaque lancement de Spicetify, AutoSpicetify réapplique vos patchs pour éviter toute coupure après une mise à jour Spotify.",
       arg2_t: "Installation simple", arg2_d: "Remplace automatiquement Spotify Store par Spotify Desktop et installe Spicetify + Marketplace sans terminal.",
-      arg3_t: "Interface de réglages", arg3_d: "Gérez démarrage, thèmes, extensions et sauvegardes en quelques clics.",
-      not_linked: "AutoSpicetify est une extension indépendante pour Spicetify. Aucun lien avec Spotify AB ni Spicetify officiel.",
-      terms_btn: "Conditions d'utilisation",
+      arg3_t: "Interface et réglages", arg3_d: "Gérez démarrage, thèmes, extensions et sauvegardes en quelques clics.",
+      cta_title: "Commencer avec AutoSpicetify",
+      cta_sub: "Ne vous plaignez plus jamais que votre Spicetify se désinstalle tout seul.",
+      footer_disclaimer: "AutoSpicetify est une extension indépendante — aucun lien avec Spotify AB ni Spicetify officiel.",
+      footer_terms: "Conditions d'utilisation",
+      footer_official: "Spicetify Officiel",
+      ext_title: "Quitter AutoSpicetify",
+      ext_body: "Vous allez ouvrir un site web externe (spicetify.app), qui n'est pas lié à AutoSpicetify.",
+      ext_go: "Aller sur spicetify.app",
+      ext_cancel: "Annuler",
       thanks_title: "Merci d'avoir installé AutoSpicetify !",
       thanks_sub: "Vous pouvez maintenant lancer Spicetify depuis votre Bureau ou Menu Démarrer. À chaque mise à jour de Spotify, AutoSpicetify garde vos thèmes actifs.",
       thanks_doc: "Voir la documentation",
@@ -60,31 +72,83 @@
       bye_r4: "Autre",
       bye_send: "Envoyer mon avis",
       bye_reinstall: "Réinstaller AutoSpicetify"
-    },
-    es: {
-      nav_home: "Inicio", nav_docs: "Documentación", nav_dl: "Descargas",
-      hero_sub: "AutoSpicetify NO es Spicetify: es una herramienta independiente para instalar, restaurar automáticamente y gestionar Spicetify.",
-      btn_install: "Instalar AutoSpicetify",
-      dl_title: "Descargar AutoSpicetify",
-      arg1_t: "Restauración automática", arg1_d: "Reaplica Spicetify automáticamente tras cada actualización de Spotify.",
-      arg2_t: "Instalación limpia", arg2_d: "Instala Spotify Desktop oficial, Spicetify y Marketplace sin usar la terminal.",
-      arg3_t: "Ajustes visuales", arg3_d: "Administra temas, extensiones y copias de seguridad fácilmente.",
-      not_linked: "AutoSpicetify es una extensión independiente. No está afiliado con Spotify AB ni Spicetify oficial.",
-      terms_btn: "Términos de uso",
-      thanks_title: "¡Gracias por instalar AutoSpicetify!",
-      thanks_sub: "Ya puedes abrir Spicetify desde tu escritorio o menú inicio.",
-      thanks_doc: "Leer documentación",
-      bye_title: "¡Lamentamos que te vayas!",
-      bye_sub: "AutoSpicetify ha sido desinstalado. Cuéntanos por qué te vas.",
-      bye_q: "¿Por qué te vas?",
-      bye_r1: "Error o fallo",
-      bye_r2: "Ya no uso Spotify / Spicetify",
-      bye_r3: "Falta una función",
-      bye_r4: "Otro",
-      bye_send: "Enviar comentario",
-      bye_reinstall: "Reinstalar AutoSpicetify"
     }
   };
+
+  const LOGO_SVG = `<svg width="28" height="28" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+    <circle cx="128" cy="128" r="120" fill="#18181B"/>
+    <g class="spin-arrows">
+      <path d="M40 106A92 92 0 0 1 204 66" stroke="#FF9A2E" stroke-width="14" stroke-linecap="round"/>
+      <polygon points="216,86 214,46 180,70" fill="#FF8A2B"/>
+      <path d="M216 150A92 92 0 0 1 52 190" stroke="#FF5E3A" stroke-width="14" stroke-linecap="round"/>
+      <polygon points="40,170 42,210 76,186" fill="#FF5E3A"/>
+    </g>
+    <circle cx="128" cy="128" r="74" fill="#FF5E3A"/>
+    <path d="M89 113C112 104 142 106 164 119" stroke="#141416" stroke-width="12.5" stroke-linecap="round"/>
+    <path d="M94 133C114 126 138 128 156 138" stroke="#141416" stroke-width="10.5" stroke-linecap="round"/>
+    <path d="M100 151C116 146 134 147 148 156" stroke="#141416" stroke-width="9" stroke-linecap="round"/>
+  </svg>`;
+
+  function injectSharedLayout() {
+    const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    const headerMount = document.getElementById("asp-header");
+    if (headerMount) {
+      headerMount.className = "site-header-wrap";
+      headerMount.innerHTML = `
+        <header class="site-header">
+          <a class="brand" href="index.html">${LOGO_SVG}<span>AutoSpicetify</span></a>
+          <nav class="nav-links">
+            <a href="index.html" class="${page === "index.html" || page === "" ? "active" : ""}" data-t="nav_home">Home</a>
+            <a href="docs.html" class="${page === "docs.html" ? "active" : ""}" data-t="nav_docs">Documentation</a>
+            <a href="download.html" class="${page === "download.html" ? "active" : ""}" data-t="nav_dl">Downloads</a>
+          </nav>
+          <button type="button" class="burger-btn" id="burger-btn" aria-label="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+        </header>
+        <div class="mobile-drawer" id="mobile-drawer">
+          <a href="index.html" class="${page === "index.html" || page === "" ? "active" : ""}" data-t="nav_home">Home</a>
+          <a href="docs.html" class="${page === "docs.html" ? "active" : ""}" data-t="nav_docs">Documentation</a>
+          <a href="download.html" class="${page === "download.html" ? "active" : ""}" data-t="nav_dl">Downloads</a>
+        </div>
+      `;
+    }
+
+    const footerMount = document.getElementById("asp-footer");
+    if (footerMount) {
+      footerMount.className = "site-footer-wrap";
+      footerMount.innerHTML = `
+        <footer class="site-footer">
+          <div class="footer-left">
+            <div class="footer-brand">${LOGO_SVG}<span>AutoSpicetify &bull; Pinou007</span></div>
+            <span data-t="footer_disclaimer"></span>
+          </div>
+          <div class="footer-links">
+            <a href="https://github.com/Pinou007/AutoSpicetify" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <button type="button" id="btn-official-spice" data-t="footer_official">Official Spicetify</button>
+            <a href="terms.html" data-t="footer_terms">Terms of Use</a>
+          </div>
+          <div class="footer-controls">
+            <button type="button" class="footer-ctrl-btn theme-icon-btn" id="theme-toggle" aria-label="Theme"></button>
+            <select id="footer-lang" class="footer-ctrl-btn" aria-label="Language"></select>
+          </div>
+        </footer>
+        <div class="modal-backdrop" id="modal-ext">
+          <div class="modal">
+            <div class="modal-head">
+              <h3 data-t="ext_title">Leaving AutoSpicetify</h3>
+              <button type="button" class="modal-close" aria-label="Close">&times;</button>
+            </div>
+            <p style="font-size:13.5px;color:var(--muted);" data-t="ext_body"></p>
+            <div style="display:flex;justify-content:flex-end;gap:10px;">
+              <button type="button" class="btn btn-outline btn-sm modal-close" data-t="ext_cancel">Cancel</button>
+              <a class="btn btn-primary btn-sm" href="https://spicetify.app" target="_blank" rel="noopener noreferrer" data-t="ext_go">Continue</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
 
   function detectLang() {
     const stored = localStorage.getItem("asp_lang");
@@ -127,6 +191,14 @@
   }
 
   window.addEventListener("DOMContentLoaded", () => {
+    injectSharedLayout();
+
+    const burger = document.getElementById("burger-btn");
+    const drawer = document.getElementById("mobile-drawer");
+    if (burger && drawer) {
+      burger.onclick = () => drawer.classList.toggle("open");
+    }
+
     const langSel = document.getElementById("footer-lang");
     if (langSel) {
       for (const [code, name] of Object.entries(LANG_NAMES)) {
@@ -148,37 +220,24 @@
       };
     }
 
-    // Inline Download Picker (no pop-up modal)
-    const dlPanel = document.getElementById("downloads");
-    if (dlPanel) {
-      let os = /Mac/i.test(navigator.userAgent) ? "mac" : (/Linux/i.test(navigator.userAgent) ? "linux" : "win");
-      let arch = "x64";
-      const updateDl = () => {
-        dlPanel.querySelectorAll("[data-os]").forEach((b) => b.classList.toggle("active", b.dataset.os === os));
-        dlPanel.querySelectorAll("[data-arch]").forEach((b) => b.classList.toggle("active", b.dataset.arch === arch));
-        const btn = document.getElementById("dl-go-btn");
-        const note = document.getElementById("dl-note");
-        const base = "https://github.com/Pinou007/AutoSpicetify/releases/latest/download/";
-        if (os === "win" && arch === "x64") {
-          btn.href = base + "AutoSpicetify-Installer.exe";
-          note.textContent = "Windows x64 — AutoSpicetify-Installer.exe";
-        } else if (os === "win") {
-          btn.href = base + "AutoSpicetify-Portable-win64.zip";
-          note.textContent = "Windows " + arch.toUpperCase() + " — Portable Bundle";
-        } else if (os === "mac") {
-          btn.href = base + (arch === "arm64" ? "AutoSpicetify-macos-arm64.tar.gz" : "AutoSpicetify-macos-x86_64.tar.gz");
-          note.textContent = "macOS " + arch.toUpperCase() + " — App Bundle";
-        } else {
-          btn.href = "docs.html";
-          note.textContent = "Linux — Build from source via Cargo (see Documentation).";
-        }
-      };
-      dlPanel.querySelectorAll("[data-os]").forEach((b) => b.onclick = () => { os = b.dataset.os; updateDl(); });
-      dlPanel.querySelectorAll("[data-arch]").forEach((b) => b.onclick = () => { arch = b.dataset.arch; updateDl(); });
-      updateDl();
+    const extModal = document.getElementById("modal-ext");
+    const offBtn = document.getElementById("btn-official-spice");
+    if (offBtn && extModal) {
+      offBtn.onclick = () => extModal.classList.add("open");
     }
+    document.querySelectorAll(".js-ext-spice").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (extModal) extModal.classList.add("open");
+      });
+    });
 
-    // Copy buttons in docs
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+      bd.addEventListener("click", (e) => {
+        if (e.target === bd || e.target.classList.contains("modal-close")) bd.classList.remove("open");
+      });
+    });
+
     document.querySelectorAll(".js-copy").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.closest(".cmd-wrap")?.querySelector("pre")?.textContent || "";
@@ -186,19 +245,6 @@
         const old = btn.textContent;
         btn.textContent = "Copied";
         setTimeout(() => { btn.textContent = old; }, 1400);
-      });
-    });
-
-    // Terms modal
-    document.querySelectorAll("[data-modal]").forEach((trigger) => {
-      trigger.addEventListener("click", () => {
-        const m = document.getElementById(trigger.dataset.modal);
-        if (m) m.classList.add("open");
-      });
-    });
-    document.querySelectorAll(".modal-backdrop").forEach((bd) => {
-      bd.addEventListener("click", (e) => {
-        if (e.target === bd || e.target.classList.contains("modal-close")) bd.classList.remove("open");
       });
     });
   });

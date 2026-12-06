@@ -172,11 +172,8 @@ pub fn run_spicetify(args: &[&str]) -> Result<String, String> {
     let mut full_args: Vec<&str> = args.to_vec();
     #[cfg(target_os = "windows")]
     if is_windows_elevated() {
-        let supports_bypass = args
-            .first()
-            .map(|a| matches!(*a, "apply" | "backup" | "restore" | "update"))
-            .unwrap_or(false);
-        if supports_bypass && !full_args.contains(&"--bypass-admin") {
+        let is_version_flag = args.len() == 1 && args[0] == "--version";
+        if !is_version_flag && !full_args.contains(&"--bypass-admin") {
             full_args.push("--bypass-admin");
         }
     }

@@ -120,6 +120,10 @@ html, body {
 }
 @keyframes barShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 
+.spin-arrows { transform-origin: 128px 128px; animation: spinSlow 8s linear infinite; }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin-arrows { animation: none; } }
+
 .toast {
   position: fixed; bottom: 18px; right: 18px; background: var(--bg-control); color: var(--text-primary);
   padding: 10px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;
