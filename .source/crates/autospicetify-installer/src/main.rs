@@ -252,6 +252,7 @@ fn main() {
         .with_decorations(true)
         .with_resizable(false)
         .with_maximizable(false)
+        .with_minimizable(false)
         .with_inner_size(LogicalSize::new(700.0, 560.0))
         .build(&event_loop)
         .expect("Failed creating installer window");

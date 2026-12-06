@@ -99,36 +99,16 @@ a { color: inherit; }
 .hero-left h1 { font-size: clamp(2.4rem, 4.8vw, 3.4rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; }
 .hero-left p { color: var(--muted); font-size: 16.5px; max-width: 500px; }
 
-/* Realistic Angled Spicetify-Themed Spotify Preview */
+/* Realistic Angled Spicetify Preview Image */
 .hero-right { display: flex; justify-content: center; perspective: 1200px; }
-.sp-window {
-  width: 100%; max-width: 500px; background: #121214; color: #ffffff;
-  border: 1px solid rgba(255, 94, 58, 0.35); border-radius: 14px; overflow: hidden;
+.sp-preview-wrap {
+  width: 100%; max-width: 540px; border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(255, 94, 58, 0.35);
   transform: rotateY(-10deg) rotateX(4deg) rotateZ(-1.5deg); transition: transform 0.35s ease;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
-.sp-window:hover { transform: rotateY(-3deg) rotateX(1deg) rotateZ(0deg); }
-.sp-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #0a0a0c; border-bottom: 1px solid rgba(255,255,255,0.06); }
-.sp-dots { display: flex; gap: 6px; }
-.sp-dots span { width: 9px; height: 9px; border-radius: 50%; background: #3f3f46; }
-.sp-search { background: #202024; border-radius: 999px; padding: 4px 14px; font-size: 11px; color: #a1a1aa; }
-.sp-body { display: grid; grid-template-columns: 124px 1fr; min-height: 220px; }
-.sp-side { background: #0e0e10; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid rgba(255,255,255,0.06); }
-.sp-nav-item { font-size: 11px; color: #a1a1aa; padding: 5px 8px; border-radius: 6px; }
-.sp-nav-item.hot { background: rgba(255, 94, 58, 0.18); color: #ff8a65; font-weight: 700; }
-.sp-content { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-.sp-hero-card { background: linear-gradient(135deg, rgba(255,94,58,0.32), rgba(233,30,99,0.22)); border-radius: 8px; padding: 12px; }
-.sp-hero-card strong { font-size: 13px; display: block; }
-.sp-hero-card span { font-size: 11px; color: #e4e4e7; }
-.sp-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.sp-card { background: #1c1c20; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-.sp-art { height: 42px; border-radius: 4px; background: linear-gradient(135deg, #27272a, #3f3f46); }
-.sp-art.a1 { background: linear-gradient(135deg, #ff9a2e, #ff5e3a); }
-.sp-art.a2 { background: linear-gradient(135deg, #1db954, #0f766e); }
-.sp-art.a3 { background: linear-gradient(135deg, #e91e63, #7c3aed); }
-.sp-card small { font-size: 10px; color: #d4d4d8; font-weight: 600; }
-.sp-player { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: #09090b; border-top: 1px solid rgba(255,255,255,0.06); font-size: 10.5px; color: #a1a1aa; }
-.sp-play-dot { width: 22px; height: 22px; border-radius: 50%; background: #ffffff; color: #000; display: grid; place-items: center; font-size: 10px; font-weight: 900; }
+.sp-preview-wrap:hover { transform: rotateY(-3deg) rotateX(1deg) rotateZ(0deg); }
+.sp-preview-img { display: block; width: 100%; height: auto; }
 
 /* 3 Highlighted Feature Cards */
 .args-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 16px 0 42px; }
@@ -194,8 +174,5 @@ a { color: inherit; }
   .nav-links { display: none; }
   .burger-btn { display: inline-flex; }
   .hero-right { width: 100%; overflow: hidden; }
-  .sp-window { transform: none; max-width: 100%; }
-  .sp-body { grid-template-columns: 1fr; }
-  .sp-side { display: none; }
-  .sp-cards { grid-template-columns: 1fr; }
+  .sp-preview-wrap { transform: none; max-width: 100%; }
 }

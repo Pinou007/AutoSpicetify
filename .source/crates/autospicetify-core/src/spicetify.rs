@@ -447,11 +447,24 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Run `spicetify backup apply` safely (stopping Spotify first if running).
+/// Run `spicetify backup apply` safely (handling existing backups via `restore backup apply`).
 pub fn backup_and_apply() -> Result<String, String> {
     stop_spotify()?;
     initialize_spicetify_config()?;
-    run_spicetify(&["backup", "apply"])
+    match run_spicetify(&["backup", "apply"]) {
+        Ok(out) => Ok(out),
+        Err(err)
+            if err.contains("backup is available")
+                || err.contains("restore first")
+                || err.contains("cannot be backed up again") =>
+        {
+            match run_spicetify(&["restore", "backup", "apply"]) {
+                Ok(out) => Ok(out),
+                Err(_) => run_spicetify(&["apply"]),
+            }
+        }
+        Err(err) => Err(err),
+    }
 }
 
 pub fn restore_vanilla() -> Result<String, String> {

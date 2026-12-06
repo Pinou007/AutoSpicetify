@@ -7,7 +7,7 @@
   <title>Documentation — AutoSpicetify</title>
   <link rel="stylesheet" href="site.css" />
   <style>
-    .docs-layout { display: grid; grid-template-columns: 240px 1fr; gap: 32px; align-items: start; }
+    .docs-layout { display: grid; grid-template-columns: 250px 1fr; gap: 32px; align-items: start; }
     .docs-side {
       position: sticky; top: 88px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px;
@@ -19,8 +19,10 @@
     .docs-side a:hover { background: var(--control); color: var(--text); }
     .doc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; scroll-margin-top: 90px; }
     .doc-box h2 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+    .doc-box h3 { font-size: 15.5px; font-weight: 700; margin: 14px 0 6px; }
     .doc-box p, .doc-box li { color: var(--muted); font-size: 14.5px; margin-bottom: 8px; }
     .doc-box ul { padding-left: 20px; }
+    .doc-box code { background: var(--control); padding: 2px 6px; border-radius: 4px; font-size: 12.5px; color: var(--text); }
     .cmd-wrap { position: relative; margin-top: 8px; }
     .cmd-wrap pre {
       background: #0d0d0f; color: #e4e4e7; padding: 14px 86px 14px 14px; border-radius: 8px;
@@ -43,27 +45,51 @@
     <div class="docs-layout">
       <aside class="docs-side">
         <a href="#how">How It Works</a>
+        <a href="#install">Installation Guide</a>
         <a href="#features">Included Features</a>
+        <a href="#troubleshooting">Troubleshooting</a>
         <a href="#cli">Command-Line (curl)</a>
         <a href="#spicetify">Official Spicetify</a>
-        <a href="#tech">Application &amp; Stack</a>
+        <a href="#tech">App &amp; Tech Stack</a>
       </aside>
 
       <div>
         <section class="doc-box" id="how">
           <h2>How AutoSpicetify Works</h2>
-          <p>Whenever Spotify updates its desktop client, Spicetify's injected UI patches are overwritten and Spotify reverts to vanilla mode. AutoSpicetify solves this permanently by replacing your Spotify shortcut with the <strong>Spicetify</strong> launcher.</p>
-          <p>Every time you launch <strong>Spicetify</strong> (or start it at login), AutoSpicetify checks Spotify's installation, runs <code>spicetify backup apply</code> silently in the background without opening any terminal window, and starts Spotify with your themes and extensions intact.</p>
+          <p>Whenever Spotify updates its desktop client, Spicetify's injected UI patches are overwritten and Spotify reverts to vanilla mode. AutoSpicetify solves this permanently by replacing your Spotify shortcut with the <strong>Spicetify</strong> launcher (<code>Spicetify.exe</code> on Windows, <code>Spicetify</code> on macOS).</p>
+          <p>Every time you open <strong>Spicetify</strong> (or launch it at system startup), AutoSpicetify checks Spotify's installation, runs <code>spicetify backup apply</code> (or <code>restore backup apply</code> if a backup already exists) silently without opening any terminal window, repairs any recreated <code>Spotify.lnk</code> shortcuts, and starts Spotify with your themes and extensions intact.</p>
+        </section>
+
+        <section class="doc-box" id="install">
+          <h2>Installation Guide</h2>
+          <ul>
+            <li><strong>Step 1 — Language:</strong> Pick from 36 supported European &amp; global languages (formatted as <code>fr-FR</code>, <code>en-US</code>, etc.).</li>
+            <li><strong>Step 2 — Terms &amp; Disclaimer:</strong> Review and accept all 4 checkboxes (Spotify Terms, Spicetify LGPL-2.1, AutoSpicetify local-only Terms, and the Non-Affiliation Disclaimer).</li>
+            <li><strong>Step 3 — Location &amp; Startup:</strong> Choose where to install AutoSpicetify (defaults to <code>C:\Program Files\AutoSpicetify</code>), select your startup mode (<strong>Minimized</strong> by default, Normal, or Off), and keep Marketplace enabled.</li>
+            <li><strong>Smart Spotify Check:</strong> If Microsoft Store (UWP) Spotify is found, AutoSpicetify removes it and installs official Desktop Spotify. If Desktop Spotify is already installed, it is kept intact and patched directly.</li>
+          </ul>
         </section>
 
         <section class="doc-box" id="features">
           <h2>Included Features</h2>
           <ul>
-            <li><strong>Automatic Store Replacement:</strong> Detects incompatible Microsoft Store (UWP) Spotify builds and replaces them with official Desktop Spotify.</li>
-            <li><strong>Spicetify Marketplace &amp; Complement:</strong> Installs Marketplace plus the built-in <em>AutoSpicetify Complement</em> extension to keep the Spicetify icon active.</li>
-            <li><strong>Flexible Startup Modes:</strong> Choose between Normal launch, Minimized background launch, or Off.</li>
-            <li><strong>Visual Settings App:</strong> Switch themes, enable/disable/uninstall extensions, export/import ZIP backups, and switch between System, Dark, or Light UI themes across 36 languages.</li>
+            <li><strong>Spicetify Marketplace:</strong> Automatically downloaded with SHA-256 verification into <code>CustomApps/marketplace</code> so you can browse themes and extensions directly inside Spotify.</li>
+            <li><strong>AutoSpicetify Complement:</strong> Built-in extension (<code>autospicetify-complement.js</code>) installed automatically to display the official Spicetify icon inside Spotify.</li>
+            <li><strong>Flexible Startup Modes:</strong> Launch Spicetify normally, minimized in the background (<code>--minimized</code>), or disabled.</li>
+            <li><strong>Visual Control Center:</strong> Manage themes, color schemes, extensions, custom apps, ZIP config backups, vanilla restore, System/Dark/Light UI themes, and 36 languages without terminal commands.</li>
+            <li><strong>Clean Uninstaller &amp; Repair:</strong> Remove AutoSpicetify alone, remove Spicetify (with or without keeping themes/extensions), remove Spotify, or run a full automated Repair.</li>
           </ul>
+        </section>
+
+        <section class="doc-box" id="troubleshooting">
+          <h2>Troubleshooting &amp; Logs</h2>
+          <h3>Where are installation logs stored?</h3>
+          <p>Detailed installation and diagnostic logs are written locally to:</p>
+          <p><code>%APPDATA%\AutoSpicetify\logs\install.log</code> and <code>%APPDATA%\AutoSpicetify\logs\autospicetify.log</code></p>
+          <h3>Spotify reverted to normal after an update</h3>
+          <p>Always launch Spotify via the <strong>Spicetify</strong> shortcut (not an old pinned Spotify taskbar shortcut). You can also open <strong>AutoSpicetify</strong> and click <strong>Restore &amp; Apply</strong>.</p>
+          <h3>Repairing a broken Spicetify setup</h3>
+          <p>Open <strong>AutoSpicetify Uninstaller</strong> from Windows Settings &rarr; Apps and click <strong>Repair AutoSpicetify</strong> to cleanly reinstall Spicetify, Marketplace, and Complement.</p>
         </section>
 
         <section class="doc-box" id="cli">
@@ -79,6 +105,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\as.ps1"</pre>
             <pre>curl -fsSL https://autospicetify.pino007.fr/install.sh | sh</pre>
             <button type="button" class="cmd-copy js-copy">Copy</button>
           </div>
+          <p style="margin-top:14px;">Official Spicetify CLI Reference:</p>
+          <div class="cmd-wrap">
+            <pre>iwr -useb https://raw.githubusercontent.com/spicetify/cli/main/install.ps1 | iex</pre>
+            <button type="button" class="cmd-copy js-copy">Copy</button>
+          </div>
         </section>
 
         <section class="doc-box" id="spicetify">
@@ -89,7 +120,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\as.ps1"</pre>
 
         <section class="doc-box" id="tech">
           <h2>Application &amp; Tech Stack</h2>
-          <p>AutoSpicetify is written in <strong>Rust</strong> using <code>tao</code> and <code>wry</code> (native WebView2 on Windows, WKWebView on macOS) for minimal memory footprint and fast startup. All downloaded binaries are verified over HTTPS with SHA-256 checksums, and all user preferences remain strictly local.</p>
+          <p>AutoSpicetify is written in <strong>Rust</strong> using <code>tao</code> and <code>wry</code> (native WebView2 on Windows, WKWebView on macOS) for low CPU usage, minimal memory footprint, and fast startup. All downloaded binaries are verified over HTTPS with SHA-256 checksums, and all user preferences remain strictly local.</p>
           <p>Build from source on Windows using <code>build.bat</code> or on macOS via <code>.source/scripts/build-macos.sh</code>.</p>
         </section>
       </div>
