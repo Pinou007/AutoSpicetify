@@ -397,41 +397,6 @@ pub fn install_marketplace(progress: &mut dyn FnMut(&str)) -> Result<(), String>
     Ok(())
 }
 
-/// Install the built-in `AutoSpicetify Complement` extension into Spicetify.
-/// Replaces Spotify's in-app favicon/window icon metadata with Spicetify's official icon.
-pub fn install_complement_extension() -> Result<(), String> {
-    let ext_dir = spicetify_userdata_dir().join("Extensions");
-    fs::create_dir_all(&ext_dir).map_err(|e| format!("Extensions dir error: {e}"))?;
-    let ext_path = ext_dir.join("autospicetify-complement.js");
-    let js = r##"// AutoSpicetify Complement — Official Spicetify Icon & Integration
-(function AutoSpicetifyComplement() {
-  const SPICETIFY_ICON_SVG =
-    "data:image/svg+xml;utf8," +
-    encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="g" x1="128" y1="10" x2="128" y2="246" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FF9A2E"/><stop offset="55%" stop-color="#FF5E3A"/><stop offset="100%" stop-color="#E91E63"/></linearGradient></defs><circle cx="128" cy="128" r="118" fill="url(#g)"/><path d="M67 104C102 91 148 94 182 114" stroke="#141416" stroke-width="19" stroke-linecap="round"/><path d="M75 135C105 124 143 127 171 144" stroke="#141416" stroke-width="16" stroke-linecap="round"/><path d="M84 164C108 156 136 158 159 172" stroke="#141416" stroke-width="14" stroke-linecap="round"/></svg>'
-    );
-
-  function applyIcon() {
-    let link = document.querySelector('link[rel*="icon"]');
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = "icon";
-      document.head.appendChild(link);
-    }
-    if (link.href !== SPICETIFY_ICON_SVG) {
-      link.href = SPICETIFY_ICON_SVG;
-    }
-  }
-
-  applyIcon();
-  new MutationObserver(applyIcon).observe(document.head, { childList: true });
-})();
-"##;
-    fs::write(&ext_path, js).map_err(|e| format!("Failed writing complement extension: {e}"))?;
-    let _ = run_spicetify(&["config", "extensions", "autospicetify-complement.js"]);
-    Ok(())
-}
-
 fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
     fs::create_dir_all(dst).map_err(|e| format!("Create dir error: {e}"))?;
     for entry in fs::read_dir(src).map_err(|e| format!("Read dir error: {e}"))? {

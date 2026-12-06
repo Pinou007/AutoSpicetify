@@ -1,6 +1,5 @@
 """
-Generate Spotify-inspired circular soundwave logos in Spicetify colors with an update ring for AutoSpicetify.
-Exports SVG, PNG, multi-size ICO, and 64x64 RGBA for native window icons.
+Generate Spicetify-orange circular soundwave icons with clean ring arcs (no arrows) for AutoSpicetify.
 """
 import math
 from pathlib import Path
@@ -32,18 +31,10 @@ AUTOSPICETIFY_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 
       <stop offset="55%" stop-color="#FF5E3A"/>
       <stop offset="100%" stop-color="#E91E63"/>
     </linearGradient>
-    <linearGradient id="upRing" x1="20" y1="20" x2="236" y2="236" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF9A2E"/>
-      <stop offset="100%" stop-color="#FF5E3A"/>
-    </linearGradient>
   </defs>
   <circle cx="128" cy="128" r="120" fill="#141416"/>
-  <!-- Outer Circular Update Arcs -->
-  <path d="M40 106A92 92 0 0 1 204 66" stroke="url(#upRing)" stroke-width="14" stroke-linecap="round"/>
-  <polygon points="216,86 214,46 180,70" fill="#FF8A2B"/>
-  <path d="M216 150A92 92 0 0 1 52 190" stroke="url(#upRing)" stroke-width="14" stroke-linecap="round"/>
-  <polygon points="40,170 42,210 76,186" fill="#FF5E3A"/>
-  <!-- Inner Spotify-style disc in Spicetify colors -->
+  <path d="M40 106A92 92 0 0 1 204 66" stroke="#FF9A2E" stroke-width="14" stroke-linecap="round"/>
+  <path d="M216 150A92 92 0 0 1 52 190" stroke="#FF5E3A" stroke-width="14" stroke-linecap="round"/>
   <circle cx="128" cy="128" r="74" fill="url(#spDisc)"/>
   <path d="M89 113C112 104 142 106 164 119" stroke="#141416" stroke-width="12.5" stroke-linecap="round"/>
   <path d="M94 133C114 126 138 128 156 138" stroke="#141416" stroke-width="10.5" stroke-linecap="round"/>
@@ -120,27 +111,12 @@ def make_autospicetify_png(size=1024):
     draw_grad_circle(img, cx, cy, size * 0.47, (20, 20, 22, 255), (20, 20, 22, 255), (20, 20, 22, 255))
     draw = ImageDraw.Draw(img)
 
-    # Circular update ring in Spicetify colors
+    # Clean circular ring arcs without arrows
     r_arc = size * 0.37
     stroke = size * 0.054
-    draw_thick_arc(draw, cx, cy, r_arc, -162, -32, stroke, (255, 154, 46, 255))
-    draw_thick_arc(draw, cx, cy, r_arc, 18, 148, stroke, (255, 94, 58, 255))
+    draw_thick_arc(draw, cx, cy, r_arc, -162, -26, stroke, (255, 154, 46, 255))
+    draw_thick_arc(draw, cx, cy, r_arc, 18, 154, stroke, (255, 94, 58, 255))
 
-    for ang_deg, col in [(-24, (255, 154, 46, 255)), (156, (255, 94, 58, 255))]:
-        ang = math.radians(ang_deg)
-        tx = cx + r_arc * math.cos(ang)
-        ty = cy + r_arc * math.sin(ang)
-        tang = math.radians(ang_deg + 90)
-        rad = math.radians(ang_deg)
-        tip = size * 0.078
-        wing = size * 0.068
-        draw.polygon([
-            (tx + tip * math.cos(tang), ty + tip * math.sin(tang)),
-            (tx + wing * math.cos(rad), ty + wing * math.sin(rad)),
-            (tx - wing * math.cos(rad), ty - wing * math.sin(rad)),
-        ], fill=col)
-
-    # Inner Spotify-style disc in Spicetify gradient
     draw_grad_circle(img, cx, cy, size * 0.29, (255, 154, 46, 255), (255, 94, 58, 255), (233, 30, 99, 255))
     draw_spotify_waves(draw, size, scale=0.63)
     return img

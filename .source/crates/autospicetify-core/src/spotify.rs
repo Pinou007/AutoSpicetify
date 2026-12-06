@@ -345,3 +345,65 @@ pub fn launch_spotify_client_with_opts(minimized: bool) -> Result<(), String> {
         Err("Unsupported OS".to_string())
     }
 }
+
+/// Read key-value settings from Spotify's `prefs` file.
+pub fn read_spotify_prefs() -> std::collections::HashMap<String, String> {
+    let mut map = std::collections::HashMap::new();
+    let Some(roaming) = dirs::config_dir() else { return map; };
+    let prefs_path = roaming.join("Spotify").join("prefs");
+    let Ok(raw) = fs::read_to_string(prefs_path) else { return map; };
+    for line in raw.lines() {
+        let t = line.trim();
+        if t.is_empty() || t.starts_with('#') {
+            continue;
+        }
+        if let Some((k, v)) = t.split_once('=') {
+            map.insert(k.trim().to_string(), v.trim().trim_matches('"').to_string());
+        }
+    }
+    map
+}
+
+/// Update a single preference in Spotify's `prefs` file safely.
+pub fn write_spotify_pref(key: &str, value: &str, is_string: bool) -> Result<(), String> {
+    let allowed = [
+        "language",
+        "app.autostart-mode",
+        "audio.explicit_filter",
+        "audio.autoplay",
+        "audio.normalize_v2",
+        "ui.compact_mode",
+        "app.enable_hardware_acceleration",
+    ];
+    if !allowed.contains(&key) {
+        return Err("Unsupported Spotify preference key".to_string());
+    }
+    let roaming = dirs::config_dir().ok_or("No config dir")?;
+    let spotify_dir = roaming.join("Spotify");
+    fs::create_dir_all(&spotify_dir).map_err(|e| format!("Dir error: {e}"))?;
+    let prefs_path = spotify_dir.join("prefs");
+    let existing = fs::read_to_string(&prefs_path).unwrap_or_default();
+
+    let formatted = if is_string {
+        format!("{key}=\"{}\"", value.replace('"', ""))
+    } else {
+        let bool_val = if value == "true" || value == "1" { "true" } else { "false" };
+        format!("{key}={bool_val}")
+    };
+
+    let mut lines: Vec<String> = existing.lines().map(|s| s.to_string()).collect();
+    let mut replaced = false;
+    for l in &mut lines {
+        if let Some((k, _)) = l.split_once('=') {
+            if k.trim() == key {
+                *l = formatted.clone();
+                replaced = true;
+                break;
+            }
+        }
+    }
+    if !replaced {
+        lines.push(formatted);
+    }
+    fs::write(&prefs_path, lines.join("\n") + "\n").map_err(|e| format!("Write prefs failed: {e}"))
+}

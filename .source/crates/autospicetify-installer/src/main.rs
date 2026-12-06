@@ -164,11 +164,8 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
         })?;
     }
 
-    emit_progress(proxy, 78, "Installing AutoSpicetify Complement...", false, None);
-    let _ = spicetify::install_complement_extension();
-
-    std::thread::sleep(std::time::Duration::from_millis(1500));
-    emit_progress(proxy, 86, "Applying Spicetify...", false, None);
+    std::thread::sleep(std::time::Duration::from_millis(1200));
+    emit_progress(proxy, 82, "Applying Spicetify...", false, None);
     spicetify::backup_and_apply()?;
 
     std::thread::sleep(std::time::Duration::from_millis(1000));
@@ -192,6 +189,7 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
         always_reapply_on_launch: true,
         smart_patch_only_on_update: false,
         repair_shortcuts_on_launch: true,
+        replace_spotify_shortcut: false,
         install_marketplace: opts.install_marketplace,
         gdpr_consent_accepted: true,
         gdpr_consent_timestamp_utc: Some(config::utc_timestamp_now()),

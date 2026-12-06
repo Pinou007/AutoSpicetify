@@ -69,7 +69,8 @@ fn handle_command(req: IpcReq) -> Result<Value, String> {
             let cfg = config::load_config();
             let sp = spotify::detect_spotify_status();
             let st = spicetify::read_spicetify_status();
-            Ok(json!({ "config": cfg, "spotify": sp, "spicetify": st }))
+            let prefs = spotify::read_spotify_prefs();
+            Ok(json!({ "config": cfg, "spotify": sp, "spicetify": st, "spotify_prefs": prefs }))
         }
         "set_language" => {
             let lang = req.payload.get("language").and_then(|v| v.as_str()).unwrap_or("en");
@@ -126,7 +127,18 @@ fn handle_command(req: IpcReq) -> Result<Value, String> {
             if let Some(v) = req.payload.get("repair_shortcuts_on_launch").and_then(|x| x.as_bool()) {
                 cfg.repair_shortcuts_on_launch = v;
             }
+            if let Some(v) = req.payload.get("replace_spotify_shortcut").and_then(|x| x.as_bool()) {
+                cfg.replace_spotify_shortcut = v;
+                system::set_replace_spotify_shortcut(&PathBuf::from(&cfg.install_dir), v);
+            }
             config::save_config(&cfg)?;
+            Ok(json!(true))
+        }
+        "set_spotify_pref" => {
+            let key = req.payload.get("key").and_then(|v| v.as_str()).unwrap_or("");
+            let value = req.payload.get("value").and_then(|v| v.as_str()).unwrap_or("");
+            let is_str = req.payload.get("is_string").and_then(|v| v.as_bool()).unwrap_or(false);
+            spotify::write_spotify_pref(key, value, is_str)?;
             Ok(json!(true))
         }
         "set_theme" => {

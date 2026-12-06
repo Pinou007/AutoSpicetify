@@ -95,8 +95,9 @@ pub fn set_startup_mode(install_dir: &Path, mode: &StartupMode) -> Result<(), St
     }
 }
 
-/// Create or repair Spicetify & AutoSpicetify shortcuts (replacing Spotify shortcuts).
+/// Create Spicetify & AutoSpicetify shortcuts (keeping Spotify.lnk unless `replace_spotify_shortcut` is enabled).
 pub fn install_shortcuts_and_programs(install_dir: &Path) -> Result<(), String> {
+    let cfg = load_config();
     #[cfg(target_os = "windows")]
     {
         let spicetify_exe = install_dir.join("Spicetify.exe");
@@ -104,11 +105,12 @@ pub fn install_shortcuts_and_programs(install_dir: &Path) -> Result<(), String> 
         let spicetify_ico = install_dir.join("spicetify.ico");
         let auto_ico = install_dir.join("autospicetify.ico");
 
-        // Remove legacy Spotify shortcuts and place Spicetify shortcut
         for dir in windows_shortcut_dirs() {
-            let old_spotify = dir.join("Spotify.lnk");
-            if old_spotify.exists() {
-                let _ = fs::remove_file(&old_spotify);
+            if cfg.replace_spotify_shortcut {
+                let old_spotify = dir.join("Spotify.lnk");
+                if old_spotify.exists() {
+                    let _ = fs::remove_file(&old_spotify);
+                }
             }
             let spicetify_lnk = dir.join("Spicetify.lnk");
             let _ = create_windows_shortcut(
@@ -160,8 +162,33 @@ pub fn install_shortcuts_and_programs(install_dir: &Path) -> Result<(), String> 
     }
 }
 
+/// Enable or disable replacing the Windows Spotify shortcut with Spicetify.
+pub fn set_replace_spotify_shortcut(install_dir: &Path, replace: bool) {
+    #[cfg(target_os = "windows")]
+    {
+        for dir in windows_shortcut_dirs() {
+            let spot_lnk = dir.join("Spotify.lnk");
+            if replace {
+                if spot_lnk.exists() {
+                    let _ = fs::remove_file(&spot_lnk);
+                }
+            } else if !spot_lnk.exists() {
+                if let Some(spot_exe) = crate::spotify::spotify_exe_path() {
+                    let _ = create_windows_shortcut(&spot_lnk, &spot_exe, &spot_exe, "Spotify");
+                }
+            }
+        }
+        let _ = install_dir;
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (install_dir, replace);
+    }
+}
+
 /// Lightweight shortcut repair if a Spotify update recreated `Spotify.lnk`.
 pub fn repair_shortcuts_if_needed(install_dir: &Path) {
+    let cfg = load_config();
     #[cfg(target_os = "windows")]
     {
         let spicetify_exe = install_dir.join("Spicetify.exe");
@@ -170,9 +197,11 @@ pub fn repair_shortcuts_if_needed(install_dir: &Path) {
             return;
         }
         for dir in windows_shortcut_dirs() {
-            let old_spotify = dir.join("Spotify.lnk");
-            if old_spotify.exists() {
-                let _ = fs::remove_file(&old_spotify);
+            if cfg.replace_spotify_shortcut {
+                let old_spotify = dir.join("Spotify.lnk");
+                if old_spotify.exists() {
+                    let _ = fs::remove_file(&old_spotify);
+                }
             }
             let spicetify_lnk = dir.join("Spicetify.lnk");
             if !spicetify_lnk.exists() {
@@ -187,7 +216,7 @@ pub fn repair_shortcuts_if_needed(install_dir: &Path) {
     }
     #[cfg(not(target_os = "windows"))]
     {
-        let _ = install_dir;
+        let _ = (install_dir, cfg);
     }
 }
 

@@ -2227,10 +2227,7 @@ name = "spicetify-launcher"
 version = "1.0.0"
 dependencies = [
  "autospicetify-core",
- "serde_json",
- "tao",
  "tauri-winres",
- "wry",
 ]
 
 [[package]]

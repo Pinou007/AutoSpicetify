@@ -69,7 +69,6 @@ fn perform_repair(proxy: Option<&tao::event_loop::EventLoopProxy<UserEvent>>) {
     let _ = spicetify::install_or_upgrade_spicetify_cli(&mut |_| {});
     let _ = spicetify::initialize_spicetify_config();
     let _ = spicetify::install_marketplace(&mut |_| {});
-    let _ = spicetify::install_complement_extension();
 
     if let Some(p) = proxy { emit_u_progress(p, 85, "Applying Spicetify & launching..."); }
     let _ = spicetify::backup_and_apply();

@@ -7,25 +7,25 @@
   <style>/*__STYLES__*/
     body { display: flex; height: 100vh; overflow: hidden; }
     .sidebar {
-      width: 232px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
+      width: 236px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
       display: flex; flex-direction: column; padding: 18px 12px; gap: 4px; flex-shrink: 0;
     }
     .side-brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 16px; font-weight: 800; font-size: 16px; }
     .nav-btn {
       display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 8px;
       border: none; background: transparent; color: var(--text-secondary); font-size: 13.5px;
-      font-weight: 600; cursor: pointer; text-align: start; transition: background 0.12s, color 0.12s;
+      font-weight: 600; cursor: pointer; text-align: start; transition: background 0.14s, color 0.14s;
     }
     .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .nav-btn:hover { background: var(--bg-control); color: var(--text-primary); }
     .nav-btn.active { background: var(--bg-control); color: var(--text-primary); }
-    .side-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px; }
     .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .busy-bar { height: 3px; width: 100%; background: transparent; flex-shrink: 0; }
-    .busy-bar.show { background: linear-gradient(90deg, #1db954, #ff5e3a); }
+    .busy-bar.show { background: linear-gradient(90deg, #ff9a2e, #ff5e3a); }
     .content { flex: 1; padding: 28px 34px; overflow-y: auto; }
-    .tab-pane { display: none; flex-direction: column; gap: 22px; max-width: 700px; }
-    .tab-pane.active { display: flex; }
+    .tab-pane { display: none; flex-direction: column; gap: 20px; max-width: 720px; }
+    .tab-pane.active { display: flex; animation: tabFade 0.22s ease both; }
+    @keyframes tabFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
     .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .stat-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px 16px; }
@@ -34,8 +34,11 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-green); display: inline-block; }
     .dot.warn { background: #ffa42b; }
     .dot.err { background: #e91429; }
+    .info-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
     .item-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; }
+    .btn-muted { background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); }
+    .btn-muted:hover { color: var(--text-secondary); border-color: var(--text-muted); }
   </style>
 </head>
 <body>
@@ -54,11 +57,11 @@
 
     <button class="nav-btn active" data-tab="home">
       <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span data-i18n="nav_dashboard">Home</span>
+      <span data-i18n="nav_dashboard">Dashboard</span>
     </button>
     <button class="nav-btn" data-tab="startup">
       <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      <span data-i18n="nav_automation">Startup &amp; Spotify</span>
+      <span data-i18n="nav_automation">Automation</span>
     </button>
     <button class="nav-btn" data-tab="themes">
       <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
@@ -66,7 +69,7 @@
     </button>
     <button class="nav-btn" data-tab="plugins">
       <svg viewBox="0 0 24 24"><path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M2 12h6m8 0h6M4.93 19.07l4.24-4.24m5.66-5.66l4.24-4.24"/></svg>
-      <span data-i18n="nav_extensions">Plugins &amp; Apps</span>
+      <span data-i18n="nav_extensions">Extensions &amp; Apps</span>
     </button>
     <button class="nav-btn" data-tab="backups">
       <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -76,18 +79,18 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>Settings</span>
     </button>
-
-    <div class="side-footer">
-      <button class="btn btn-primary btn-sm" id="side-launch" data-i18n="launch_spicetify"></button>
-    </div>
+    <button class="nav-btn" data-tab="info" style="margin-top:auto;">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>Information</span>
+    </button>
   </aside>
 
   <div class="main-area">
     <div class="busy-bar" id="busy"></div>
     <main class="content scroll-area">
-      <!-- 1. Home -->
+      <!-- 1. Dashboard -->
       <section class="tab-pane active" id="tab-home">
-        <h1 data-i18n="nav_dashboard">Home</h1>
+        <h1 data-i18n="nav_dashboard">Dashboard</h1>
         <div class="stat-grid">
           <div class="stat-card">
             <div class="stat-k" data-i18n="status_spotify">Spotify</div>
@@ -106,16 +109,23 @@
             <div class="stat-v"><span class="dot" id="dot-backup"></span><span id="txt-backup">...</span></div>
           </div>
         </div>
+
+        <div class="info-card">
+          <div class="pref-row"><span class="pref-label">Active Theme</span><strong id="dash-theme">-</strong></div>
+          <div class="pref-row"><span class="pref-label">Startup Mode</span><strong id="dash-startup">-</strong></div>
+          <div class="pref-row"><span class="pref-label">Install Folder</span><span class="pref-sub" id="dash-dir">-</span></div>
+        </div>
+
         <div class="btn-row">
-          <button class="btn btn-primary" id="btn-home-launch" data-i18n="launch_spicetify"></button>
-          <button class="btn btn-outline" id="btn-home-fix" data-i18n="fix_now"></button>
+          <button class="btn btn-primary" id="btn-home-fix" data-i18n="fix_now"></button>
           <button class="btn btn-outline" id="btn-home-restore" data-i18n="restore_vanilla"></button>
+          <button class="btn btn-outline" id="btn-home-hot" data-i18n="hot_reload"></button>
         </div>
       </section>
 
-      <!-- 2. Startup & Spotify -->
+      <!-- 2. Automation & Shortcuts -->
       <section class="tab-pane" id="tab-startup">
-        <h1 data-i18n="nav_automation">Startup &amp; Spotify</h1>
+        <h1 data-i18n="nav_automation">Automation</h1>
         <div class="pref-section">
           <div class="pref-row">
             <div>
@@ -135,23 +145,34 @@
             </div>
             <label class="switch"><input type="checkbox" id="cfg-reapply" /><span class="slider"></span></label>
           </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-heading" data-i18n="opt_shortcuts">Replace Windows Spotify shortcut with Spicetify</div>
+              <div class="pref-sub" data-i18n="opt_shortcuts_desc"></div>
+            </div>
+            <label class="switch"><input type="checkbox" id="cfg-replace-lnk" /><span class="slider"></span></label>
+          </div>
         </div>
         <div class="btn-row">
           <button class="btn btn-outline" id="btn-m-shortcuts" data-i18n="repair_shortcuts"></button>
           <button class="btn btn-outline" id="btn-m-spotify" data-i18n="reinstall_spotify"></button>
           <button class="btn btn-outline" id="btn-m-upgrade" data-i18n="upgrade_cli"></button>
-          <button class="btn btn-outline" id="btn-m-hot" data-i18n="hot_reload"></button>
         </div>
       </section>
 
       <!-- 3. Themes & Marketplace -->
       <section class="tab-pane" id="tab-themes">
         <h1 data-i18n="nav_themes">Themes &amp; Marketplace</h1>
-        <div class="pref-section">
+        <div class="info-card">
           <div class="pref-row">
-            <span class="pref-heading" data-i18n="status_marketplace">Marketplace</span>
+            <div>
+              <div class="pref-heading" data-i18n="status_marketplace">Marketplace</div>
+              <div class="pref-sub">Themes &amp; snippets installed via Marketplace are managed directly inside Spotify's Marketplace tab.</div>
+            </div>
             <button class="btn btn-outline btn-sm" id="btn-market" data-i18n="reinstall_marketplace"></button>
           </div>
+        </div>
+        <div class="pref-section">
           <div class="pref-row">
             <select id="sel-theme" class="select-flat" style="flex:1;"></select>
             <select id="sel-scheme" class="select-flat" style="flex:1;"></select>
@@ -161,33 +182,72 @@
         <div id="themes-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
 
-      <!-- 4. Plugins & Extensions -->
+      <!-- 4. Extensions & Custom Apps -->
       <section class="tab-pane" id="tab-plugins">
-        <h1 data-i18n="nav_extensions">Plugins &amp; Extensions</h1>
-        <div class="pref-heading">Extensions (.js)</div>
+        <h1 data-i18n="nav_extensions">Extensions &amp; Apps</h1>
+        <div class="pref-heading">Local Extensions (.js)</div>
         <div id="ext-list" style="display:flex;flex-direction:column;gap:8px;"></div>
         <div class="pref-heading" style="margin-top:8px;">Custom Apps</div>
         <div id="apps-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
 
-      <!-- 5. Backups -->
+      <!-- 5. Backups (Structured Cards) -->
       <section class="tab-pane" id="tab-backups">
         <h1 data-i18n="nav_backups">Backups</h1>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="btn-bk-create" data-i18n="backup_create"></button>
-          <button class="btn btn-outline" id="btn-bk-restore" data-i18n="restore_vanilla"></button>
-          <button class="btn btn-outline" id="btn-bk-export" data-i18n="backup_export"></button>
-          <button class="btn btn-outline" id="btn-bk-import" data-i18n="backup_import"></button>
-          <button class="btn btn-danger" id="btn-bk-clear" data-i18n="backup_clear"></button>
+        <div class="info-card">
+          <div class="pref-heading">Spotify Vanilla Backup</div>
+          <p class="pref-sub">Create a clean backup of original Spotify files, restore vanilla Spotify, or reset your local backup cache.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" id="btn-bk-create" data-i18n="backup_create"></button>
+            <button class="btn btn-outline btn-sm" id="btn-bk-restore" data-i18n="restore_vanilla"></button>
+            <button class="btn btn-danger btn-sm" id="btn-bk-clear" data-i18n="backup_clear"></button>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="pref-heading">Portable Archive (.zip)</div>
+          <p class="pref-sub">Export all your local Spicetify themes, extensions, and configuration into a portable ZIP file or restore from one.</p>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btn-bk-export" data-i18n="backup_export"></button>
+            <button class="btn btn-outline btn-sm" id="btn-bk-import" data-i18n="backup_import"></button>
+          </div>
         </div>
       </section>
 
-      <!-- 6. Settings & Info -->
+      <!-- 6. Settings (Spotify Preferences + App Appearance) -->
       <section class="tab-pane" id="tab-settings">
         <h1>Settings</h1>
         <div class="pref-section">
+          <div class="pref-heading">Spotify Client Preferences</div>
           <div class="pref-row">
-            <span class="pref-heading">Appearance</span>
+            <span class="pref-label">Spotify Language</span>
+            <input type="text" id="sp-pref-lang" class="input-flat" style="width:120px;" placeholder="fr" />
+          </div>
+          <div class="pref-row">
+            <span class="pref-label">Allow Explicit Content</span>
+            <label class="switch"><input type="checkbox" class="sp-pref-chk" data-key="audio.explicit_filter" /><span class="slider"></span></label>
+          </div>
+          <div class="pref-row">
+            <span class="pref-label">Autoplay</span>
+            <label class="switch"><input type="checkbox" class="sp-pref-chk" data-key="audio.autoplay" /><span class="slider"></span></label>
+          </div>
+          <div class="pref-row">
+            <span class="pref-label">Normalize Volume</span>
+            <label class="switch"><input type="checkbox" class="sp-pref-chk" data-key="audio.normalize_v2" /><span class="slider"></span></label>
+          </div>
+          <div class="pref-row">
+            <span class="pref-label">Compact Library Layout</span>
+            <label class="switch"><input type="checkbox" class="sp-pref-chk" data-key="ui.compact_mode" /><span class="slider"></span></label>
+          </div>
+          <div class="pref-row">
+            <span class="pref-label">Hardware Acceleration</span>
+            <label class="switch"><input type="checkbox" class="sp-pref-chk" data-key="app.enable_hardware_acceleration" /><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="pref-section">
+          <div class="pref-heading">AutoSpicetify Interface</div>
+          <div class="pref-row">
+            <span class="pref-label">Appearance</span>
             <select id="cfg-ui-theme" class="select-flat">
               <option value="system">System</option>
               <option value="dark">Dark</option>
@@ -195,16 +255,30 @@
             </select>
           </div>
           <div class="pref-row">
-            <span class="pref-heading" data-i18n="choose_lang">Language</span>
+            <span class="pref-label" data-i18n="choose_lang">Language</span>
             <select id="sel-lang" class="select-flat"></select>
           </div>
         </div>
-        <div class="pref-section">
+
+        <div class="btn-row">
+          <button class="btn btn-muted btn-sm" id="btn-gdpr-export" data-i18n="gdpr_export"></button>
+          <button class="btn btn-muted btn-sm" id="btn-gdpr-erase" data-i18n="gdpr_erase"></button>
+        </div>
+      </section>
+
+      <!-- 7. Information -->
+      <section class="tab-pane" id="tab-info">
+        <h1>Information</h1>
+        <div class="info-card">
+          <div class="pref-row"><span class="pref-label">Application</span><strong>AutoSpicetify v1.0.0</strong></div>
+          <div class="pref-row"><span class="pref-label">Developer</span><strong>Pinou007</strong></div>
+          <div class="pref-row"><span class="pref-label">Spicetify Data</span><span class="pref-sub" id="info-spice-dir">-</span></div>
+          <div class="pref-row"><span class="pref-label">Website</span><span class="ext-link" data-url="https://autospicetify.pino007.fr" style="cursor:pointer;text-decoration:underline;">autospicetify.pino007.fr</span></div>
+        </div>
+        <div class="info-card">
+          <div class="pref-heading" data-i18n="disclaimer_title">Disclaimer</div>
+          <p class="pref-sub" data-i18n="autospicetify_tos_body"></p>
           <p class="pref-sub" data-i18n="disclaimer_body"></p>
-          <div class="btn-row">
-            <button class="btn btn-outline btn-sm" id="btn-gdpr-export" data-i18n="gdpr_export"></button>
-            <button class="btn btn-danger btn-sm" id="btn-gdpr-erase" data-i18n="gdpr_erase"></button>
-          </div>
         </div>
       </section>
     </main>
@@ -281,15 +355,28 @@
       document.getElementById("dot-backup").className = "dot" + (s.spicetify.backup_exists ? "" : " warn");
       document.getElementById("txt-backup").textContent = s.spicetify.backup_exists ? dict.installed : dict.missing;
 
-      document.getElementById("cfg-startup-mode").value = s.config.startup_mode || (s.config.launch_at_startup ? "normal" : "off");
+      document.getElementById("dash-theme").textContent = s.spicetify.current_theme || "-";
+      document.getElementById("dash-startup").textContent = s.config.startup_mode || "normal";
+      document.getElementById("dash-dir").textContent = s.config.install_dir || "-";
+      document.getElementById("info-spice-dir").textContent = s.spicetify.user_data_dir || "-";
+
+      document.getElementById("cfg-startup-mode").value = s.config.startup_mode || "normal";
       document.getElementById("cfg-reapply").checked = !!s.config.always_reapply_on_launch;
+      document.getElementById("cfg-replace-lnk").checked = !!s.config.replace_spotify_shortcut;
+
+      // Spotify prefs
+      const prefs = s.spotify_prefs || {};
+      document.getElementById("sp-pref-lang").value = prefs["language"] || "";
+      document.querySelectorAll(".sp-pref-chk").forEach((chk) => {
+        const val = prefs[chk.dataset.key];
+        chk.checked = val === "true";
+      });
 
       const selTheme = document.getElementById("sel-theme");
       selTheme.innerHTML = "";
       s.spicetify.themes.forEach((th) => {
         const o = document.createElement("option");
-        o.value = th.name;
-        o.textContent = th.name;
+        o.value = th.name; o.textContent = th.name;
         if (th.active) o.selected = true;
         selTheme.appendChild(o);
       });
@@ -311,6 +398,9 @@
 
       const extList = document.getElementById("ext-list");
       extList.innerHTML = "";
+      if (s.spicetify.extensions.length === 0) {
+        extList.innerHTML = `<div class="pref-sub">No local .js extensions found.</div>`;
+      }
       s.spicetify.extensions.forEach((ext) => {
         const row = document.createElement("div");
         row.className = "item-line";
@@ -397,21 +487,31 @@
       document.getElementById("cfg-reapply").onchange = () => runAction(() =>
         callNative("save_automation", { always_reapply_on_launch: document.getElementById("cfg-reapply").checked })
       );
+      document.getElementById("cfg-replace-lnk").onchange = () => runAction(() =>
+        callNative("save_automation", { replace_spotify_shortcut: document.getElementById("cfg-replace-lnk").checked })
+      );
+
+      document.getElementById("sp-pref-lang").onchange = (e) => runAction(() =>
+        callNative("set_spotify_pref", { key: "language", value: e.target.value, is_string: true }), "Spotify preference saved"
+      );
+      document.querySelectorAll(".sp-pref-chk").forEach((chk) => {
+        chk.onchange = () => runAction(() =>
+          callNative("set_spotify_pref", { key: chk.dataset.key, value: chk.checked ? "true" : "false", is_string: false }), "Spotify preference saved"
+        );
+      });
 
       document.getElementById("sel-theme").onchange = populateSchemes;
       document.getElementById("btn-apply-theme").onclick = () => runAction(() =>
         callNative("set_theme", { theme: document.getElementById("sel-theme").value, scheme: document.getElementById("sel-scheme").value }), "Applied"
       );
 
-      document.getElementById("side-launch").onclick = () => callNative("launch_spicetify");
-      document.getElementById("btn-home-launch").onclick = () => callNative("launch_spicetify");
       document.getElementById("btn-home-fix").onclick = () => runAction(() => callNative("backup_apply"), "Applied");
       document.getElementById("btn-home-restore").onclick = () => runAction(() => callNative("restore_vanilla"), "Restored");
+      document.getElementById("btn-home-hot").onclick = () => runAction(() => callNative("hot_update"), "Reloaded");
       document.getElementById("btn-market").onclick = () => runAction(() => callNative("install_marketplace"), "Marketplace installed");
       document.getElementById("btn-m-shortcuts").onclick = () => runAction(() => callNative("repair_shortcuts"), "Repaired");
       document.getElementById("btn-m-spotify").onclick = () => runAction(() => callNative("reinstall_spotify"), "Reinstalled");
       document.getElementById("btn-m-upgrade").onclick = () => runAction(() => callNative("upgrade_cli"), "Updated");
-      document.getElementById("btn-m-hot").onclick = () => runAction(() => callNative("hot_update"), "Reloaded");
       document.getElementById("btn-bk-create").onclick = () => runAction(() => callNative("create_backup"), "Backup created");
       document.getElementById("btn-bk-restore").onclick = () => runAction(() => callNative("restore_vanilla"), "Restored");
       document.getElementById("btn-bk-export").onclick = () => runAction(() => callNative("export_backup_zip"));
@@ -419,6 +519,7 @@
       document.getElementById("btn-bk-clear").onclick = () => runAction(() => callNative("clear_backup"), "Cleared");
       document.getElementById("btn-gdpr-export").onclick = () => callNative("export_gdpr");
       document.getElementById("btn-gdpr-erase").onclick = () => runAction(() => callNative("erase_gdpr"), "Erased");
+      document.querySelectorAll(".ext-link").forEach((el) => el.onclick = () => callNative("open_url", { url: el.dataset.url }));
 
       await refresh();
     }
