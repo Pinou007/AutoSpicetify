@@ -260,7 +260,7 @@ fn run_installation(proxy: &EventLoopProxy<UserEvent>, opts: InstallOpts) -> Res
     if spice_bin.exists() {
         let _ = std::process::Command::new(&spice_bin).spawn();
     }
-    open_external_url("https://autospicetify.pino007.fr/thanks.html");
+    open_external_url("https://autospicetify.pinou007.fr/thanks.html");
     emit_progress(proxy, 100, "Ready!", true, None);
     Ok(install_dir)
 }
@@ -270,7 +270,7 @@ fn open_external_url(url: &str) {
         "https://spicetify.app",
         "https://github.com/spicetify/cli",
         "https://www.spotify.com/legal/end-user-agreement/",
-        "https://autospicetify.pino007.fr",
+        "https://autospicetify.pinou007.fr",
     ];
     if !allowed.iter().any(|u| url.starts_with(u)) {
         return;

@@ -10,7 +10,7 @@ Published the complete AutoSpicetify project to the **private** GitHub repositor
   - `AutoSpicetify-Installer.exe`
   - `AutoSpicetify-Portable-win64.zip`
   - `SHA256SUMS.txt`
-- Website root ready for GitHub Pages activation when switching repo to Public (`CNAME`: `autospicetify.pino007.fr`, `index.html`, `404.html`, `install.ps1`, `install.sh`).
+- Website root ready for GitHub Pages activation when switching repo to Public (`CNAME`: `autospicetify.pinou007.fr`, `index.html`, `404.html`, `install.ps1`, `install.sh`).
 
 ## Validation Status
 - Repository privacy (`PRIVATE`) and release `v1.0.0` assets verified via `gh repo view` and `gh release view`.

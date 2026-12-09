@@ -2,7 +2,7 @@
 
 ## 1. Data Minimization & Privacy by Design
 - **Zero Telemetry / Zero Analytics**: AutoSpicetify sends **no** usage metrics, crash reports, IP logs, or identifiers to Pinou007 or any third party.
-- **Zero Cookies on Website**: `https://autospicetify.pino007.fr` uses no cookies, no `localStorage` tracking, and no third-party analytics scripts.
+- **Zero Cookies on Website**: `https://autospicetify.pinou007.fr` uses no cookies, no `localStorage` tracking, and no third-party analytics scripts.
 - **Strict Local Storage**: User preferences (language, install path, startup toggle, last patched Spotify version) reside exclusively on the user's own device at:
   - Windows: `%APPDATA%\AutoSpicetify\config.json`
   - macOS: `~/Library/Application Support/AutoSpicetify/config.json`

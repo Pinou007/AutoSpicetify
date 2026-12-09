@@ -11,7 +11,7 @@ Implemented the full multi-crate Rust workspace (`autospicetify-core`, `spicetif
   - `spicetify.rs`: Verified GitHub CLI & Marketplace installation with SHA-256 checks, INI parser, one-click backup/apply/restore/themes/extensions/custom apps/ZIP export-import.
   - `system.rs`: Windows Startup & macOS LaunchAgent toggles, shortcut replacement (`Spotify.lnk` -> `Spicetify.lnk` + `AutoSpicetify.lnk`), Windows Uninstall entries for both `AutoSpicetify` and `Spicetify`, and `launch_spicetify_flow` auto-reapply.
 - **Binaries**: `Spicetify.exe`, `AutoSpicetify.exe`, `AutoSpicetify-Uninstaller.exe`, `AutoSpicetify-Installer.exe`.
-- **Website & Root**: `CNAME` (`autospicetify.pino007.fr`), `404.html` redirect, `index.html`, `install.sh`, `install.ps1`, `README.md`, `LICENSE`, `build.bat`.
+- **Website & Root**: `CNAME` (`autospicetify.pinou007.fr`), `404.html` redirect, `index.html`, `install.sh`, `install.ps1`, `README.md`, `LICENSE`, `build.bat`.
 
 ## Validation Status
 - `python .extra\test_i18n.py`: Passed (`Verified 36 languages x 79 keys`).

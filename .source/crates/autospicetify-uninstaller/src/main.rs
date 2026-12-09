@@ -32,7 +32,7 @@ struct IpcReq {
 }
 
 fn open_goodbye_page() {
-    let url = "https://autospicetify.pino007.fr/goodbye.html";
+    let url = "https://autospicetify.pinou007.fr/goodbye.html";
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt;

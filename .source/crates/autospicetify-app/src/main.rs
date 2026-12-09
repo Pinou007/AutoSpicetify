@@ -43,7 +43,7 @@ fn open_external_url(url: &str) {
         "https://spicetify.app",
         "https://github.com/spicetify/cli",
         "https://www.spotify.com/legal/end-user-agreement/",
-        "https://autospicetify.pino007.fr",
+        "https://autospicetify.pinou007.fr",
         "https://github.com/Pinou007/AutoSpicetify",
     ];
     if !allowed.iter().any(|u| url.starts_with(u)) {

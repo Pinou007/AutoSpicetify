@@ -3,7 +3,7 @@
   <h1>AutoSpicetify</h1>
   <p>Simple Spotify-styled installer and auto-restore launcher for Spicetify on Windows and macOS.</p>
   <p>
-    <a href="https://autospicetify.pino007.fr">Website</a> &bull;
+    <a href="https://autospicetify.pinou007.fr">Website</a> &bull;
     <a href="https://spicetify.app">Official Spicetify</a> &bull;
     <a href="https://github.com/spicetify/cli">Spicetify CLI</a> &bull;
     <a href="https://github.com/Pinou007/AutoSpicetify/releases">Releases</a>
@@ -27,12 +27,12 @@ Download **`AutoSpicetify-Installer.exe`** from [Releases](https://github.com/Pi
 
 **Windows:**
 ```bat
-curl.exe -fsSL https://autospicetify.pino007.fr/install.ps1 -o "%TEMP%\as.ps1" && powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\as.ps1"
+curl.exe -fsSL https://autospicetify.pinou007.fr/install.ps1 -o "%TEMP%\as.ps1" && powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\as.ps1"
 ```
 
 **macOS:**
 ```sh
-curl -fsSL https://autospicetify.pino007.fr/install.sh | sh
+curl -fsSL https://autospicetify.pinou007.fr/install.sh | sh
 ```
 
 ---

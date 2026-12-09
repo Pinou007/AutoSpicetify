@@ -13,4 +13,4 @@ All Rust crates (`autospicetify-core`, `spicetify-launcher`, `autospicetify-app`
 | **Cross-Site Scripting (XSS)** | Malicious theme or extension filename rendered in WebView DOM | Strict WebView CSP (`default-src 'none'`), `textContent` assignment & `aspEscapeHtml()` escaping | Mitigated |
 | **Privilege Escalation / UAC** | Over-privileged runtime processes | Only Installer and Uninstaller request `requireAdministrator`; daily `Spicetify.exe` and `AutoSpicetify.exe` run as standard `asInvoker` | Mitigated |
 | **Hardcoded Secrets** | Embedded tokens/keys | Zero API keys, zero credentials, zero secret storage anywhere in repo | Verified |
-| **Open Redirect / Arbitrary URL** | Untrusted URL opened via `open_url` IPC | Explicit domain prefix allowlist (`spicetify.app`, `github.com/spicetify/cli`, `spotify.com/legal`, `autospicetify.pino007.fr`) | Mitigated |
+| **Open Redirect / Arbitrary URL** | Untrusted URL opened via `open_url` IPC | Explicit domain prefix allowlist (`spicetify.app`, `github.com/spicetify/cli`, `spotify.com/legal`, `autospicetify.pinou007.fr`) | Mitigated |
